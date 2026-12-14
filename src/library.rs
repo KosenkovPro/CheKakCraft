@@ -25,22 +25,136 @@ pub struct Installed {
     executable: PathBuf,
     hash: String,
 }
+// A portable install keeps one index for the desktop and its sibling MCP binary.
+// Only an explicitly provisioned profile opts in, never an arbitrary Apps folder.
+fn portable_profile(exe: &Path) -> ResultOf<Option<PathBuf>> {
+    let launcher = exe.parent().ok_or("Недоступна папка лаунчера")?;
+    let profile = launcher.join("portable");
+    if !profile.try_exists().map_err(err)? {
+        return Ok(None);
+    }
+    if !profile.join("Library").is_dir() {
+        return Err(format!(
+            "Не найден индекс библиотеки в {}",
+            profile.display()
+        ));
+    }
+    Ok(Some(profile))
+}
 pub fn root() -> ResultOf<PathBuf> {
+    if let Some(profile) = portable_profile(&std::env::current_exe().map_err(err)?)? {
+        return Ok(profile.join("Library"));
+    }
     Ok(dirs::data_local_dir()
         .ok_or("Недоступен профиль пользователя")?
         .join("CheKakCraft")
         .join("Library"))
 }
 pub fn destination() -> ResultOf<Option<PathBuf>> {
-    let path = root()?.with_file_name("destination.json");
+    read_destination(&root()?)
+}
+fn read_destination(index: &Path) -> ResultOf<Option<PathBuf>> {
+    let path = index.with_file_name("destination.json");
     if !path.try_exists().map_err(err)? {
-        return Ok(None);
+        if let Some(profile) = index.parent().filter(|p| p.ends_with("portable")) {
+            let base = profile
+                .parent()
+                .and_then(Path::parent)
+                .ok_or("Нет папки библиотеки")?;
+            if !base.join("Apps").is_dir() {
+                return Err(format!("Не найдена папка Apps в {}", base.display()));
+            }
+            return Ok(Some(base.to_owned()));
+        }
+        // A 1.1.0 profile may still have the install records after losing its
+        // destination setting. Only infer an unambiguous managed Apps layout.
+        return infer_destination(index);
     }
     let v: PathBuf = serde_json::from_slice(&fs::read(path).map_err(err)?).map_err(err)?;
     if !v.is_absolute() {
         return Err("Папка библиотеки не задана".into());
     }
     Ok(Some(v))
+}
+fn infer_destination(index: &Path) -> ResultOf<Option<PathBuf>> {
+    if !index.try_exists().map_err(err)? {
+        return Ok(None);
+    }
+    let mut found = None;
+    for entry in fs::read_dir(index).map_err(err)? {
+        let entry = entry.map_err(err)?;
+        if !entry.file_type().map_err(err)?.is_dir() {
+            continue;
+        }
+        let Ok(s) = state(&entry.path()) else {
+            continue;
+        };
+        let Some(location) = s.location else { continue };
+        if s.current.is_none()
+            || !location.is_absolute()
+            || location.file_name() != Some(entry.file_name().as_os_str())
+        {
+            continue;
+        }
+        let Some(base) = location
+            .parent()
+            .filter(|p| p.ends_with("Apps"))
+            .and_then(Path::parent)
+        else {
+            continue;
+        };
+        if found.as_deref().is_some_and(|p| p != base) {
+            return Ok(None);
+        }
+        found = Some(base.to_owned());
+    }
+    Ok(found)
+}
+#[test]
+fn recover_missing_destination() {
+    let tmp = tempfile::tempdir().unwrap();
+    let index = tmp.path().join("Library");
+    let dir = index.join("sample");
+    fs::create_dir_all(&dir).unwrap();
+    assert!(read_destination(&index).unwrap().is_none());
+    let data = State {
+        location: Some(tmp.path().join("Apps/sample")),
+        current: Some(Installed {
+            tag: "1".into(),
+            folder: "release".into(),
+            executable: "sample.exe".into(),
+            hash: "test".into(),
+        }),
+        ..Default::default()
+    };
+    save(&dir, &data).unwrap();
+    assert_eq!(
+        read_destination(&index).unwrap().as_deref(),
+        Some(tmp.path())
+    );
+}
+#[test]
+fn portable_library_restart() {
+    let tmp = tempfile::tempdir().unwrap();
+    let home = tmp.path();
+    let launcher = home.join("Launcher");
+    let index = launcher.join("portable/Library");
+    fs::create_dir_all(home.join("Apps")).unwrap();
+    assert!(portable_profile(&launcher.join("chekakcraft.exe"))
+        .unwrap()
+        .is_none());
+    fs::create_dir_all(&index).unwrap();
+    for binary in ["chekakcraft.exe", "chekakcraft-mcp.exe"] {
+        let profile = portable_profile(&launcher.join(binary)).unwrap().unwrap();
+        assert_eq!(profile.join("Library"), index);
+        assert_eq!(read_destination(&index).unwrap().as_deref(), Some(home));
+    }
+    let settings = index.with_file_name("destination.json");
+    let other = home.join("other");
+    fs::write(&settings, serde_json::to_vec(&other).unwrap()).unwrap();
+    assert_eq!(read_destination(&index).unwrap(), Some(other));
+    fs::write(&settings, b"broken").unwrap();
+    assert!(read_destination(&index).is_err());
 }
 pub fn default_apps() -> ResultOf<PathBuf> {
     Ok(destination()?.map(|p| p.join("Apps")).unwrap_or(root()?))
@@ -521,7 +635,7 @@ pub fn states() -> ResultOf<BTreeMap<String, State>> {
     let mut items = BTreeMap::new();
     for a in catalog().apps {
         let dir = root.join(&a.id);
-        if dir.join("state.json").exists() {
+        if dir.join("state.json").try_exists().map_err(err)? {
             items.insert(a.id, state(&dir)?);
         }
     }

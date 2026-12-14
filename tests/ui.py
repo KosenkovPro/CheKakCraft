@@ -14,6 +14,7 @@ with sync_playwright() as pw:
       event:{listen: async()=>{}},
       core:{invoke:async(cmd,args)=> {
         if(cmd==='inventory') return {local:window.owned||{},external:{firefox:'145.0'},root:'Test'}
+        if(cmd==='jobs') return window.testJobs||[]
         if(cmd==='manage'){
           if(args.action==='install')window.owned={[args.id]:{current:{tag:'v1.0'}}}
           if(args.action==='auto')window.owned[args.id].auto=args.enabled
@@ -94,6 +95,25 @@ with sync_playwright() as pw:
     page.wait_for_function("document.body.classList.contains('light')")
     page.wait_for_function("document.querySelector('.card canvas').width===1200")
     page.screenshot(path="docs/screenshots/light.png")
+    page.add_init_script("window.owned={wordcraft:{current:{tag:'v1.0'}}}")
+    page.reload()
+    expect(page.locator('.card[data-detail="wordcraft"] [data-manage="launch"]')).to_be_visible()
+    page.locator('[data-page="Библиотека"]').click()
+    expect(page.locator('#results')).to_contain_text("В библиотеке · 1")
+    page.locator('[data-page="Загрузки"]').click()
+    page.evaluate("""window.testJobs=['wordcraft','rclone'].map(id=>({id,state:'done',bytes:100,total:100,path:id}))""")
+    expect(page.locator('#transfers')).to_contain_text('История · 2')
+    footer = page.locator('footer')
+    expect(footer).to_contain_text('Загрузки · 0')
+    expect(footer.locator('progress')).to_have_count(0)
+    page.evaluate("window.testJobs.push({id:'neovim',state:'running',active:true,bytes:5,total:20})")
+    expect(footer).to_contain_text('Загрузки · 1')
+    expect(footer.locator('progress')).to_have_attribute('max','20')
+    page.evaluate("window.testJobs[2].state='paused'")
+    expect(footer).to_contain_text('На паузе · 1')
+    expect(footer).to_contain_text('Загрузки · 0')
+    page.evaluate("window.testJobs=[]")
+    expect(page.locator('#transfers')).not_to_contain_text('История')
     assert not errors, errors
     browser.close()
     print("UI checks passed")

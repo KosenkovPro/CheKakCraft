@@ -162,6 +162,9 @@ async function pollJobs(recover=false){
  try{
   const list=await api.core.invoke('jobs')
   if(!Array.isArray(list))return
+  const known=new Set(list.map(j=>j.id))
+  const previousSize=tasks.size
+  for(const id of tasks.keys())if(!known.has(id)&&!pending.has(id))tasks.delete(id)
   for(const job of list){
    const app=appById(job.id)
    if(!app)continue
@@ -176,7 +179,7 @@ async function pollJobs(recover=false){
     done:job.state==='done'?'SHA-256 проверен · '+job.path:'',
     error:job.error||(job.state==='cancelled'?'Отменено':interrupted&&!retryable?'Повторите операцию из карточки':'')})
   }
-  if(list.length)status()
+  if(list.length||previousSize!==tasks.size)status()
  }catch(e){if(section===transfers)$('#transfers').textContent=String(e)}finally{polling=false}
 }
 function enqueue(items){
@@ -231,15 +234,25 @@ document.addEventListener('click',async e=>{
 })
 const selected=()=>Array.from(dlg.querySelectorAll('input:checked'),el=>appById(el.value))
 function status(){
-  const list=[...tasks.values()]
+  const all=[...tasks.values()]
+  const history=all.filter(t=>t.done||t.error)
+  const paused=all.filter(t=>!t.done&&!t.error&&t.state==='paused')
+  const list=all.filter(t=>!t.done&&!t.error&&t.state!=='paused')
   const bytes=list.reduce((s,t)=>s+t.bytes,0),total=list.reduce((s,t)=>s+t.total,0)
   const speed=list.reduce((s,t)=>s+(t.busy?t.speed:0),0)
   $('footer').innerHTML=`<button data-cmd="tasks">${icon('down')} Загрузки · ${list.length}</button>`+
-    (total?`<progress value="${bytes}" max="${total}"></progress><small>${mib(bytes)} / ${mib(total)}</small><b class="accent">${mib(speed)}/с</b>`:'<small>Очередь пуста</small>')+
+    (total?`<progress value="${bytes}" max="${total}"></progress><small>${mib(bytes)} / ${mib(total)}</small><b class="accent">${mib(speed)}/с</b>`:paused.length?'':'<small>Очередь пуста</small>')+
+    (paused.length?'<small>На паузе · '+paused.length+'</small>':'')+
     '<button class="push" data-cmd="folder">Открыть папку ↗</button>'
-  if(section===transfers&&!search.value.trim()&&!license.value){ if(!$('#transfers'))result.innerHTML=queueSettings(); $('#transfers').innerHTML=list.map(t=>
+  if(section===transfers&&!search.value.trim()&&!license.value){
+    if(!$('#transfers'))result.innerHTML=queueSettings()
+    const rows=items=>items.map(t=>
     `<div class="panel"><div class="row"><b>${t.app.name}</b><small>${mib(t.bytes)} / ${mib(t.total)}</small><progress value="${t.bytes}" max="${t.total}"></progress><small>${t.busy?mib(t.speed)+'/с'+(t.speed>1024?' · ~'+Math.ceil((t.total-t.bytes)/t.speed)+' с':''):''}</small>${t.error&&t.file===t.app.windows_x64?.file?action(t.app):queueButtons(t)}</div><p>${escapeText(t.error||t.done||(t.state==='paused'?'Пауза':t.busy?'Скачивание':'Ожидание'))}</p>${github(t.app)}</div>`
-  ).join('')||heading('Очередь пуста') }
+    ).join('')
+    $('#transfers').innerHTML=(rows(list)||heading('Очередь пуста'))+
+      (paused.length?heading('На паузе · '+paused.length)+rows(paused):'')+
+      (history.length?heading('История · '+history.length)+rows(history):'')
+  }
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-manage],[data-library]'))return
@@ -286,6 +299,7 @@ async function init(){
    }
   }
   applyCatalog(data)
+  await refreshInventory(false)
   render()
   if(api){limit=await api.core.invoke("parallelism",{limit:null}).catch(()=>4)||4;monitor();pollJobs(true);setInterval(()=>pollJobs(),800);synchronize();checkLauncher();setInterval(()=>{synchronize();checkLauncher()},6*3600000)}
 }
