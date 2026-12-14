@@ -1,0 +1,29 @@
+name: Publish verified artifacts
+on:
+  push:
+    branches: ['publish/1.0.0']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check build provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse v1.0.0^{commit})" = "$(gh api repos/KosenkovPro/CheKakCraft/actions/runs/49205527132 --jq .head_sha)"
+          git diff --exit-code v1.0.0 -- src ui Cargo.lock Cargo.toml tauri.conf.json build.rs scripts/PKGBUILD
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49205527132
+          path: dist
+      - name: Check packages and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/publish.py v1.0.0

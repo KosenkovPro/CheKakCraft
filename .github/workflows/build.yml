@@ -90,10 +90,4 @@ jobs:
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          test "v$(node -p "require('./tauri.conf.json').version")" = "$GITHUB_REF_NAME"
-          cd dist
-          test "$(ls *.dmg | wc -l)" = 2
-          for ext in exe msi deb AppImage pkg.tar.zst; do test -s *.$ext; done
-          sha256sum * > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "CheKakCraft $GITHUB_REF_NAME" --notes-file ../docs/release.md *
+        run: python3 scripts/publish.py "$GITHUB_REF_NAME"
