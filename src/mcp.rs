@@ -4,8 +4,10 @@ use std::io::{BufRead, Write};
 
 fn tools() -> Vec<Value> {
     [
-        ("search_apps","Поиск программы по задаче, названию или альтернативе","query"),
-        ("get_app","Сведения о приложении, лицензии и пакете Windows","id"),
+        ("list_downloads","Статус общей очереди загрузок",""),
+ ("list_professions","Профессии и наборы",""),
+ ("search_apps","Поиск программы по задаче, названию или альтернативе","query"),
+        ("get_app","Сведения о приложении, лицензии и пакете для текущей ОС","id"),
         ("plan_profession","Подбор инструментов для профессии, по умолчанию Senior","profession"),
         ("list_installed","Версии программ библиотеки и найденных в Windows",""),
         ("check_updates","Проверить обновления portable-программы без установки","id"),
@@ -41,10 +43,13 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
             .filter(|s| !s.is_empty())
             .ok_or_else(|| format!("Укажите {key}"))
     };
-    let data: Value =
-        serde_json::from_str(include_str!("../ui/catalog.json")).map_err(|e| e.to_string())?;
+    let data = crate::store::snapshot();
     let apps = data["apps"].as_array().unwrap();
     match name {
+        "list_downloads" => Ok(json!(crate::queue::jobs()?)),
+        "list_professions" => {
+            Ok(serde_json::from_str(include_str!("../ui/profiles.json")).unwrap())
+        }
         "search_apps" => {
             let query = param("query")?.to_lowercase();
             Ok(Value::Array(
@@ -77,35 +82,22 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
                 "Senior" => 3,
                 _ => return Err("Неизвестный уровень".into()),
             };
-            let sets = [
-                (
-                    "видеомонтажёр монтаж видео video editor",
-                    ["filmcraft", "soundcraft", "effectcraft"],
-                ),
-                (
-                    "дизайнер дизайн designer",
-                    ["photocraft", "vectorcraft", "figcraft"],
-                ),
-                (
-                    "программист разработчик developer",
-                    ["vscodium", "git", "dbeaver"],
-                ),
-                (
-                    "фотограф photographer",
-                    ["lightcraft", "photocraft", "rawtherapee"],
-                ),
-                ("офис office", ["wordcraft", "gridcraft", "deckcraft"]),
-                ("стример streamer", ["obs-studio", "soundcraft", "shotcut"]),
-                ("инженер engineer", ["cadcraft", "freecad", "kicad"]),
-            ];
-            let (_, ids) = sets
+            let sets: Vec<Value> =
+                serde_json::from_str(include_str!("../ui/profiles.json")).unwrap();
+            let q = q.replace('ё', "е");
+            let role = sets
                 .iter()
-                .find(|(role, _)| {
-                    role.contains(&q.replace('е', "ё"))
-                        || role.contains(&q)
-                        || role.replace('ё', "е").contains(&q)
+                .find(|r| r["name"].as_str().unwrap().to_lowercase().replace('ё', "е") == q)
+                .or_else(|| {
+                    sets.iter().find(|r| {
+                        format!("{} {}", r["name"], r["aliases"])
+                            .to_lowercase()
+                            .replace('ё', "е")
+                            .contains(&q)
+                    })
                 })
                 .ok_or("Профессия не найдена")?;
+            let ids = role["ids"].as_array().unwrap();
             let items: Vec<_> = ids
                 .iter()
                 .take(count)

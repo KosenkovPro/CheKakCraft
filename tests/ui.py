@@ -7,7 +7,7 @@ root = Path("ui")
 catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="msedge")
-    page = browser.new_page(viewport={"width": 1360, "height": 870})
+    page = browser.new_page(viewport={"width": 1360, "height": 870},color_scheme="dark")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.add_init_script("""window.__TAURI__={
@@ -35,7 +35,18 @@ with sync_playwright() as pw:
     assert sorted(licenses.evaluate_all("els=>els.map(el=>el.href)")) == sorted(
         a['licenseUrl'] for a in catalog['apps'])
     page.wait_for_function("document.querySelector('.card canvas').width===1200")
-    page.screenshot(path="target/check.png")
+    page.screenshot(path="docs/screenshots/home.png")
+    page.locator('.hero').click()
+    page.locator('#role').select_option('1')
+    page.locator('#level').select_option('1')
+    expect(page.locator('dialog input')).to_have_count(1)
+    page.locator('#level').select_option('3')
+    page.screenshot(path="docs/screenshots/professions.png")
+    page.keyboard.press("Escape")
+    page.locator('[data-detail="wordcraft"] h3').click()
+    expect(page.locator('dialog .compare')).to_have_count(3)
+    page.screenshot(path="docs/screenshots/application.png")
+    page.keyboard.press("Escape")
     licenses.first.click()
     assert page.evaluate("window.lastCommand") == "visit"
     page.locator(".hero").click()
@@ -73,6 +84,11 @@ with sync_playwright() as pw:
     expect(page.locator('[data-library="check"]')).to_be_visible()
     page.locator('[data-library="check"]').click()
     expect(page.locator('[data-library="check"]')).to_be_enabled()
+    page.emulate_media(color_scheme="light")
+    page.locator('[data-page="Главная"]').click()
+    page.wait_for_function("document.body.classList.contains('light')")
+    page.wait_for_function("document.querySelector('.card canvas').width===1200")
+    page.screenshot(path="docs/screenshots/light.png")
     assert not errors, errors
     browser.close()
     print("UI checks passed")

@@ -1,2 +1,55 @@
+[CheKakStore](https://chekak.store/) · **English** · [Русский](README.ru.md)
+
 # CheKakCraft
-Fast Rust launcher and downloader for free open-source alternatives to Adobe Creative Cloud, Microsoft Office, and proprietary desktop tools. One-click installer &amp; release manager for Windows, Linux, and macOS as part of the CheKak ecosystem.
+
+Our goal is to make professional software accessible to everyone, regardless of what they can afford. CheKakCraft is a desktop launcher designed to help people find, install, and update free and open-source tools for office work, design, photography, video, and audio.
+
+> “Kids want to play too.” — © Xatab
+>
+> Thank you, Xatab, for our childhood! You gave us more than games. You showed us how to stay human, to share what we know, to help one another without expecting anything in return, and never to profit from someone else’s hardship.
+>
+> Today we’re carrying your work forward. We’re doing it openly and lawfully, through free software alternatives and clean-room development, guided by the same principle that technology should serve people, not profit. This program is my contribution to keeping that tradition alive.
+>
+> Rest in peace, legend — Radik Nizamutdinov.
+
+## Desktop preview
+
+[Download releases](https://github.com/KosenkovPro/CheKakCraft/releases) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
+
+Find alternatives by product name or task. Select a role and experience level to build a toolkit. The interface is currently in Russian.
+
+![Home in graphite](docs/screenshots/home.png)
+
+| Light theme | Professional toolkits | App details and comparison |
+| --- | --- | --- |
+| ![Light theme](docs/screenshots/light.png) | ![Designer toolkit](docs/screenshots/professions.png) | ![WordCraft details](docs/screenshots/application.png) |
+
+The signed catalog includes 112 entries. Windows x64 has 47 portable packages and 19 apps with optional system installers. Linux x64 has 19 direct packages. Both Intel and Apple Silicon Macs have three command-line packages each. Other entries link to project sites. Package availability does not guarantee compatibility with every OS version.
+
+You can pause or cancel transfers and resume interrupted catalog downloads. Portable apps support launching, version pinning, rollback and opt-in updates while the launcher is open. Windows registry matches are read-only. Running system installers always requires confirmation.
+
+License links refer to application source code. Third-party binaries, trademarks and model weights may have separate terms. The local AI section lists GGUF files from Downloads/CheKakCraft/Models and queries the local Ollama server for available models. The preferred model is saved only in CheKakCraft.
+
+Build with Rust MSVC, Visual Studio C++ Build Tools, and WebView2 using `cargo build --target x86_64-pc-windows-msvc`. The current Tauri frontend uses local HTML, CSS, and JavaScript. The bundled snapshot in `ui/catalog.json` comes from [CheKakCraftCatalog](https://github.com/KosenkovPro/CheKakCraftCatalog).
+
+## Features
+
+- **Search by task or by a familiar name.** Look up a program you already know, a file format, or a task. Compare three tools by task, license and download size.
+- **Build a professional toolkit.** Choose a profession and experience level, review the suggested tools, and download the ones you need.
+- **Manage a personal library.** Prefer portable builds, track versions, and opt into automatic updates for individual apps.
+- **Work offline.** Search the cached catalog, launch installed apps, and reuse downloaded packages.
+- **Connect a local AI agent through MCP.** Let it find and download compatible builds. Automatic installation requires prior approval for each app.
+
+The catalog uses GitHub Releases and verified official project sources. Each application has its own license. The [MIT license](LICENSE) covers CheKakCraft.
+
+## Developer and support
+
+Developed by **Kosenkov Ivan**
+
+[CheKakStore](https://chekak.store/) · [support@chekak.store](mailto:support@chekak.store) · [Telegram](https://t.me/chekakstore)
+
+---
+
+Times change, but the idea remains the same. People should have easy access to good tools without unnecessary barriers. We’re bringing that principle to free software by selecting tools, packaging them, and putting ready-to-use solutions in people’s hands.
+
+*Repack by Kosenkov*

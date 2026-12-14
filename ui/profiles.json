@@ -1,0 +1,182 @@
+[
+  {
+    "name": "Видеомонтажёр",
+    "aliases": "монтаж видео video editor",
+    "ids": [
+      "filmcraft",
+      "effectcraft",
+      "soundcraft"
+    ]
+  },
+  {
+    "name": "Дизайнер",
+    "aliases": "дизайн designer",
+    "ids": [
+      "photocraft",
+      "vectorcraft",
+      "figcraft"
+    ]
+  },
+  {
+    "name": "Программист",
+    "aliases": "разработчик developer",
+    "ids": [
+      "vscodium",
+      "git",
+      "dbeaver"
+    ]
+  },
+  {
+    "name": "Фотограф",
+    "aliases": "photographer",
+    "ids": [
+      "lightcraft",
+      "photocraft",
+      "rawtherapee"
+    ]
+  },
+  {
+    "name": "Офисный специалист",
+    "aliases": "office менеджер",
+    "ids": [
+      "wordcraft",
+      "gridcraft",
+      "deckcraft"
+    ]
+  },
+  {
+    "name": "Стример",
+    "aliases": "streamer",
+    "ids": [
+      "obs-studio",
+      "soundcraft",
+      "shotcut"
+    ]
+  },
+  {
+    "name": "Инженер",
+    "aliases": "engineer",
+    "ids": [
+      "cadcraft",
+      "freecad",
+      "kicad"
+    ]
+  },
+  {
+    "name": "Системный администратор",
+    "aliases": "сисадмин sysadmin devops",
+    "ids": [
+      "myxterm",
+      "winscp",
+      "rclone"
+    ]
+  },
+  {
+    "name": "Звукорежиссёр",
+    "aliases": "sound engineer audio",
+    "ids": [
+      "soundcraft",
+      "audacity",
+      "ardour"
+    ]
+  },
+  {
+    "name": "Аниматор",
+    "aliases": "animator motion",
+    "ids": [
+      "anicraft",
+      "blender",
+      "effectcraft"
+    ]
+  },
+  {
+    "name": "Иллюстратор",
+    "aliases": "illustrator художник",
+    "ids": [
+      "krita",
+      "vectorcraft",
+      "inkscape"
+    ]
+  },
+  {
+    "name": "Разработчик игр",
+    "aliases": "gamedev game developer",
+    "ids": [
+      "godot",
+      "blender",
+      "texturecraft"
+    ]
+  },
+  {
+    "name": "Аналитик данных",
+    "aliases": "data analyst",
+    "ids": [
+      "gridcraft",
+      "dbeaver",
+      "heidisql"
+    ]
+  },
+  {
+    "name": "Редактор",
+    "aliases": "писатель writer",
+    "ids": [
+      "wordcraft",
+      "pandoc",
+      "zettlr"
+    ]
+  },
+  {
+    "name": "Архитектор",
+    "aliases": "architect",
+    "ids": [
+      "cadcraft",
+      "freecad",
+      "blender"
+    ]
+  },
+  {
+    "name": "Специалист по 3D-печати",
+    "aliases": "3d printing",
+    "ids": [
+      "orcaslicer",
+      "prusaslicer",
+      "openscad"
+    ]
+  },
+  {
+    "name": "Специалист по ИИ",
+    "aliases": "machine learning ai",
+    "ids": [
+      "ollama",
+      "anything-llm",
+      "comfyui"
+    ]
+  },
+  {
+    "name": "Оператор трансляций",
+    "aliases": "broadcast",
+    "ids": [
+      "obs-studio",
+      "mixxx",
+      "handbrake"
+    ]
+  },
+  {
+    "name": "Технический писатель",
+    "aliases": "technical writer",
+    "ids": [
+      "zettlr",
+      "pandoc",
+      "screentogif"
+    ]
+  },
+  {
+    "name": "Инженер электроники",
+    "aliases": "electronics pcb",
+    "ids": [
+      "kicad",
+      "openscad",
+      "freecad"
+    ]
+  }
+]

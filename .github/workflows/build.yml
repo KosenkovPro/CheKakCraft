@@ -30,7 +30,7 @@ jobs:
       CARGO_PROFILE_RELEASE_DEBUG: '0'
       NO_STRIP: 'true'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -39,10 +39,14 @@ jobs:
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: cargo test --locked --lib --target ${{ matrix.target }}
+      - if: runner.os != 'Windows'
+        run: cargo test --locked --lib --target ${{ matrix.target }} live_unix -- --ignored --nocapture
+      - if: runner.os == 'Windows'
+        run: cargo test --locked --lib --target ${{ matrix.target }} live_cycle -- --ignored --nocapture
       - run: npx --yes @tauri-apps/cli@2 build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
       - shell: bash
         run: |
@@ -66,7 +70,7 @@ jobs:
             su builder -c "makepkg --nodeps"
             pacman -Qip *.pkg.tar.zst
             cp *.pkg.tar.zst /work/dist/'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.target }}
           path: dist/*
@@ -79,7 +83,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true

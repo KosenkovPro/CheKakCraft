@@ -240,3 +240,37 @@ fn publish(part: &Path, dest: &Path, p: &Package) -> R<()> {
     }
     fs::remove_file(part).map_err(err)
 }
+#[test]
+#[ignore]
+fn live_pause() {
+    let a = lookup("rclone").unwrap();
+    let p = a.windows_x64.as_ref().unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().to_path_buf();
+    let worker = std::thread::spawn(|| {
+        for _ in 0..400 {
+            std::thread::sleep(Duration::from_millis(100));
+            if let Some(j) = jobs()
+                .unwrap()
+                .iter()
+                .find(|j| j["id"] == "rclone" && j["state"] == "paused")
+            {
+                println!("Paused at {}", j["bytes"]);
+                assert!(j["bytes"].as_u64().unwrap() > 0);
+                control("rclone", "resume").unwrap();
+                return;
+            }
+        }
+        let _ = control("rclone", "cancel");
+        panic!("No pause")
+    });
+    let once = std::sync::atomic::AtomicBool::new(false);
+    let path = tauri::async_runtime::block_on(fetch(&a, p, dir, |n| {
+        if n > 0 && !once.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            control("rclone", "pause").unwrap()
+        }
+    }))
+    .unwrap();
+    worker.join().unwrap();
+    check_file(Path::new(&path), p).unwrap();
+}

@@ -40,11 +40,8 @@ fn lookup(id: &str) -> Result<App, String> {
         .find(|a| a.id == id)
         .ok_or("Программа не найдена".into())
 }
-fn directory(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    app.path()
-        .download_dir()
-        .map(|p| p.join("CheKakCraft"))
-        .map_err(|e| e.to_string())
+fn directory(_: &tauri::AppHandle) -> Result<PathBuf, String> {
+    library::downloads()
 }
 #[tauri::command]
 fn visit(app: tauri::AppHandle, id: String, kind: String) -> Result<(), String> {

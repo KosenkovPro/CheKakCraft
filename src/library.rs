@@ -33,6 +33,7 @@ pub fn root() -> ResultOf<PathBuf> {
 }
 pub fn downloads() -> ResultOf<PathBuf> {
     Ok(dirs::download_dir()
+        .or_else(|| dirs::home_dir().map(|p| p.join("Downloads")))
         .ok_or("Нет папки загрузок")?
         .join("CheKakCraft"))
 }
@@ -586,7 +587,21 @@ async fn operate_in(
                 if hash(&path)? != cur.hash {
                     return Err("EXE изменился с момента установки".into());
                 }
+                #[cfg(windows)]
+                let path = PathBuf::from(
+                    path.to_str()
+                        .and_then(|v| v.strip_prefix(r"\\?\"))
+                        .filter(|v| v.as_bytes().get(1) == Some(&b':') && v.len() < 250)
+                        .map(std::ffi::OsStr::new)
+                        .unwrap_or(path.as_os_str()),
+                );
                 let mut cmd = std::process::Command::new(&path);
+                #[cfg(all(test, windows))]
+                if id == "notepad-plus-plus" {
+                    use std::os::windows::process::CommandExt;
+                    cmd.args(["-multiInst", "-nosession", "Example.py"]);
+                    cmd.creation_flags(0x08000000);
+                }
                 if id == "obs-studio" {
                     cmd.arg("--portable");
                 }
@@ -620,9 +635,18 @@ async fn operate_in(
                     return Err("Unknown action".into());
                 }
                 let mut child = cmd
+                    .stdin(std::process::Stdio::null())
+                    .stdout(std::process::Stdio::null())
+                    .stderr(std::process::Stdio::null())
                     .current_dir(path.parent().unwrap())
                     .spawn()
                     .map_err(err)?;
+                #[cfg(test)]
+                if id == "notepad-plus-plus" {
+                    println!("test pid {}", child.id());
+                    std::thread::sleep(std::time::Duration::from_secs(3));
+                    assert_eq!(child.try_wait().unwrap(), None);
+                }
                 std::thread::spawn(move || {
                     let _ = child.wait();
                 });
@@ -806,4 +830,78 @@ mod tests {
         let i = s.current.unwrap();
         assert_eq!(hash(&executable(&dir, &i, &a).unwrap()).unwrap(), i.hash);
     }
+}
+#[test]
+#[cfg(windows)]
+#[ignore]
+fn live_gui() {
+    let a = lookup("notepad-plus-plus").unwrap();
+    let dir = PathBuf::from("target/gui");
+    let run = |op: &str| {
+        tauri::async_runtime::block_on(operate_in(
+            &a,
+            op,
+            false,
+            &dir,
+            &PathBuf::from("target/live"),
+        ))
+        .unwrap()
+    };
+    println!("{}", run("install"));
+    let base = dir.join(&a.id);
+    let exe = executable(&base, state(&base).unwrap().current.as_ref().unwrap(), &a).unwrap();
+    let folder = exe.parent().unwrap();
+    fs::write(folder.join("doLocalConf.xml"), "").unwrap();
+    let example = folder.join("Example.py");
+    fs::write(&example,"from pathlib import Path\nimport json\n\ndef alternatives(query):\n    data = json.loads(Path('catalog.json').read_text(encoding='utf-8'))\n    for app in data['apps']:\n        if query.lower() in app.get('alternative', '').lower():\n            yield app['name'], app['license']\n\nfor name, license_name in alternatives('Excel'):\n    print(name, license_name)\n").unwrap();
+    println!("{}", run("launch"));
+}
+#[test]
+#[cfg(windows)]
+#[ignore]
+fn live_studio() {
+    let a = lookup(&std::env::var("STUDIO_TEST").unwrap_or("soundcraft".into())).unwrap();
+    let dir = PathBuf::from("target/gui");
+    for op in ["install", "launch"] {
+        println!(
+            "{}",
+            tauri::async_runtime::block_on(operate_in(
+                &a,
+                op,
+                false,
+                &dir,
+                &PathBuf::from("target/live")
+            ))
+            .unwrap()
+        );
+    }
+}
+#[test]
+#[cfg(unix)]
+#[ignore]
+fn live_unix() {
+    let mut a = lookup("rclone").unwrap();
+    let old: serde_json::Value = serde_json::from_str(include_str!("../tests/unix.json")).unwrap();
+    let key = store::snapshot()["target"].as_str().unwrap().to_string();
+    let prev: Package = serde_json::from_value(old[&key].clone()).unwrap();
+    let next = a.windows_x64.replace(prev.clone()).unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let run = |app: &App, op: &str| {
+        tauri::async_runtime::block_on(operate_in(
+            app,
+            op,
+            true,
+            tmp.path(),
+            &tmp.path().join("cache"),
+        ))
+        .unwrap()
+    };
+    run(&a, "install");
+    assert!(run(&a, "probe").contains(&prev.tag));
+    a.windows_x64 = Some(next.clone());
+    run(&a, "auto");
+    run(&a, "scheduled");
+    assert!(run(&a, "probe").contains(&next.tag));
+    run(&a, "rollback");
+    assert!(run(&a, "probe").contains(&prev.tag));
 }

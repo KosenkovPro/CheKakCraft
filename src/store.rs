@@ -231,3 +231,22 @@ pub fn hide_to_tray(window: tauri::WebviewWindow) -> R<()> {
 fn rejects_fake_catalog() {
     assert!(verified(&[0; 80]).is_err())
 }
+#[test]
+#[ignore]
+fn live_catalog() {
+    let v = tauri::async_runtime::block_on(sync_catalog()).unwrap();
+    assert!(v["revision"].as_u64().unwrap() >= 4)
+}
+#[test]
+#[ignore]
+#[cfg(windows)]
+fn live_installers() {
+    let a = lookup("notepad-plus-plus").unwrap();
+    for p in &a.installers {
+        let path =
+            tauri::async_runtime::block_on(fetch(&a, p, PathBuf::from("target/live"), |_| {}))
+                .unwrap();
+        check_file(PathBuf::from(path).as_path(), p).unwrap();
+        println!("{} {}", p.file, p.bytes)
+    }
+}

@@ -222,3 +222,21 @@ footer{cursor:pointer}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .models{margin-bottom:20px}.models p{margin:12px 0}.models label{overflow-wrap:anywhere;cursor:pointer}.models input{accent-color:var(--teal)}.card .stats{flex-wrap:wrap;gap:6px}.card small a{color:var(--muted)}.card small a:hover{color:var(--teal)}.card .info .row:last-child{min-height:44px}.card .info .row:last-child>a{padding:7px 0}aside{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .manage{border-top:1px solid var(--line);margin-top:14px}.manage .row{flex-wrap:wrap;margin:10px 0}.manage button{font-size:13px;padding:8px 11px}.manage small{color:var(--teal);overflow-wrap:anywhere}button:disabled{opacity:.55;cursor:wait}.manage p{margin:10px 0}.title{flex-wrap:wrap}.manage .on{border:1px solid var(--teal)}
+[hidden]{display:none!important}
+.compare{width:100%;margin:8px 0;text-align:left;white-space:normal}
+.compare small{text-align:right}
+.screen{display:block;width:100%;border-radius:8px;margin:18px auto}
+dialog .row{flex-wrap:wrap}
+#level,#role{max-width:100%}
+header .search{min-width:120px;flex-shrink:1}
+body.light aside,body.light header,body.light footer,body.light .card,body.light .panel{background:var(--card);box-shadow:0 6px 16px #2b456212}
+body.light main{background:linear-gradient(140deg,#e8f5f6,#f3f5fa 52%)}
+body.light .search,body.light aside button.on{background:#e6f4f4;box-shadow:none}
+body.light .hero{color:white}
+body.light .hero .label{color:#70efe0}
+body.light aside button.on{color:#126861}
+details{margin:18px 0}
+summary{cursor:pointer;color:var(--teal)}
+body.light .info p{color:#40526a}
+body.light .search kbd{color:#40526a}
+

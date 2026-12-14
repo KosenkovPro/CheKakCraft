@@ -36,9 +36,10 @@ function libraryPage(q){
  <button class="outline" data-library="check" ${checking?'disabled':''}>${checking?'Проверяем…':'Проверить все сейчас'}</button></div>
  <p>${escapeText(libraryError||inventory.root||'')}</p>
  ${section===updates?'<p>Проверка при запуске и каждые 6 часов, пока открыт лаунчер. Закреплённые версии не обновляются. При запущенной программе обновление откладывается.</p>':''}
+ ${section===updates?'<div class="row panel"><button data-sync>Синхронизировать каталог</button><button data-version>Проверить CheKakCraft</button></div>':''}
  ${owned.map(row).join('')||'<p class="panel">Выберите «Установить portable» в карточке программы.</p>'}
  ${section===shelf&&archived.length?heading('Архив · '+archived.length)+archived.map(row).join(''):''}
- ${section===shelf?heading('Найдены в Windows · '+detected.length)+'<p>По данным реестра. Управление системными установками отключено.</p>'+detected.map(a=>`<div class="row panel"><b>${a.name}</b><small>${escapeText(inventory.external[a.id])}</small><button class="outline push" data-detail="${a.id}">Подробнее</button></div>`).join(''):''}`
+ ${section===shelf&&platformKey==='windows_x64'?heading('Найдены в Windows · '+detected.length)+'<p>По данным реестра. Управление системными установками отключено.</p>'+detected.map(a=>`<div class="row panel"><b>${a.name}</b><small>${escapeText(inventory.external[a.id])}</small><button class="outline push" data-detail="${a.id}">Подробнее</button></div>`).join(''):''}`
 }
 async function refreshInventory(redraw=true){
  if(!api)return
