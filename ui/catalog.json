@@ -817,7 +817,16 @@
       "forks": 7878,
       "official": "https://desktop.telegram.org/",
       "defaultFor": "messenger",
-      "licenseUrl": "https://desktop.telegram.org/"
+      "licenseUrl": "https://desktop.telegram.org/",
+      "windows_v11": {
+        "file": "td-portable-win-x64-7.5.3.zip",
+        "bytes": 92109485,
+        "tag": "7.5.3",
+        "sha256": "de0ddc61e7327c80056eecb6a41e32cb821210c4dd6626acb0d5b6b3b5fc3a37",
+        "url": "https://td.telegram.org/win-x64/td-portable-win-x64-7.5.3.zip",
+        "kind": "zip",
+        "entrypoint": "Telegram/Telegram.exe"
+      }
     },
     {
       "id": "tabby",
@@ -919,7 +928,16 @@
       "licenseUrl": "https://winscp.net/eng/docs/license",
       "official": "https://winscp.net/eng/download.php",
       "stars": 4018,
-      "forks": 447
+      "forks": 447,
+      "windows_v11": {
+        "file": "WinSCP-6.7.2-Portable.zip",
+        "bytes": 8841218,
+        "tag": "6.7.2",
+        "sha256": "003abeb70e01674b3b817e0df748f5d431950cdc05c69f93908fa6ad5a716fd9",
+        "url": "https://sourceforge.net/projects/winscp/files/WinSCP/6.7.2/WinSCP-6.7.2-Portable.zip/download",
+        "kind": "zip",
+        "entrypoint": "WinSCP.exe"
+      }
     },
     {
       "id": "rustdesk",
@@ -935,7 +953,16 @@
       "stars": 135179,
       "forks": 22209,
       "licenseUrl": "https://github.com/rustdesk/rustdesk/blob/master/LICENCE",
-      "official": "https://github.com/rustdesk/rustdesk/releases"
+      "official": "https://github.com/rustdesk/rustdesk/releases",
+      "windows_v11": {
+        "file": "rustdesk-1.5.5-x86_64.exe",
+        "bytes": 26389016,
+        "tag": "1.5.5",
+        "sha256": "24102101febd3cecd44a31b015c36221bb21bd5369a580435252b43353888cd9",
+        "url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.exe",
+        "kind": "standalone",
+        "entrypoint": "rustdesk-1.5.5-x86_64.exe"
+      }
     },
     {
       "id": "freerdp",
@@ -951,7 +978,17 @@
       "official": "https://www.freerdp.com/",
       "stars": 14168,
       "forks": 15852,
-      "licenseUrl": "https://github.com/FreeRDP/FreeRDP/blob/master/LICENSE"
+      "licenseUrl": "https://github.com/FreeRDP/FreeRDP/blob/master/LICENSE",
+      "windowsNote": "Клиент SDL из официальной ночной сборки FreeRDP для Windows x64.",
+      "windows_v11": {
+        "file": "sdl-freerdp.exe",
+        "bytes": 16471552,
+        "tag": "2151",
+        "sha256": "10b114b4f3c1d205015982e40553392738a2b293a80500265cc33e273655d9c2",
+        "url": "https://ci.freerdp.com/job/freerdp-nightly-windows/arch=win64,label=vs2017/2151/artifact/install/bin/sdl-freerdp.exe",
+        "kind": "standalone",
+        "entrypoint": "sdl-freerdp.exe"
+      }
     },
     {
       "id": "remmina",
@@ -969,7 +1006,16 @@
       "stars": 2591,
       "forks": 632,
       "licenseUrl": "https://github.com/FreeRDP/Remmina/blob/master/COPYING",
-      "platform": "linux"
+      "platform": "linux",
+      "windowsNote": "Полная версия для Linux через WSL 2 и WSLg. Отдельная среда Ubuntu в папке библиотеки.",
+      "windows_v11": {
+        "file": "ubuntu-base-24.04.5-base-amd64.tar.gz",
+        "bytes": 30028293,
+        "tag": "24.04.5",
+        "sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86",
+        "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz",
+        "kind": "wsl"
+      }
     },
     {
       "id": "core",
@@ -985,7 +1031,16 @@
       "licenseUrl": "https://www.libreoffice.org/about-us/licenses/",
       "official": "https://www.libreoffice.org/download/download-libreoffice/",
       "stars": 4779,
-      "forks": 1051
+      "forks": 1051,
+      "windows_v11": {
+        "file": "LibreOffice_26.8.3_Win_x86-64.msi",
+        "bytes": 376311808,
+        "tag": "26.8.3.1",
+        "sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+        "url": "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi",
+        "kind": "msi",
+        "entrypoint": "program/soffice.exe"
+      }
     },
     {
       "id": "desktopeditors",
@@ -1002,7 +1057,16 @@
       "stars": 5925,
       "forks": 598,
       "licenseUrl": "https://github.com/ONLYOFFICE/DesktopEditors/blob/master/LICENSE",
-      "note": "AGPL-3.0 с дополнительными условиями о правовых уведомлениях и товарных знаках. См. лицензию проекта."
+      "note": "AGPL-3.0 с дополнительными условиями о правовых уведомлениях и товарных знаках. См. лицензию проекта.",
+      "windows_v11": {
+        "file": "DesktopEditors_x64.exe",
+        "bytes": 299860896,
+        "tag": "10.0.0",
+        "sha256": "e9f6df29bb09770cfc14c9ebb9bce881ff7ad9705d76b3faf038831fe248e46b",
+        "url": "https://github.com/ONLYOFFICE/DesktopEditors/releases/download/v10.0.0/DesktopEditors_x64.exe",
+        "kind": "inno",
+        "entrypoint": "{app}/DesktopEditors.exe"
+      }
     },
     {
       "id": "kdenlive",
@@ -1018,7 +1082,16 @@
       "official": "https://kdenlive.org/download/",
       "stars": 6305,
       "forks": 609,
-      "licenseUrl": "https://github.com/KDE/kdenlive/blob/master/COPYING"
+      "licenseUrl": "https://github.com/KDE/kdenlive/blob/master/COPYING",
+      "windows_v11": {
+        "file": "kdenlive-26.08.3.exe",
+        "bytes": 135406064,
+        "tag": "26.08.3",
+        "sha256": "1f4027f287c3066887b1c112664b10c4e71a6772914fd5ea41074df429652186",
+        "url": "https://download.kde.org/stable/kdenlive/26.08/windows/kdenlive-26.08.3.exe",
+        "kind": "nullsoft",
+        "entrypoint": "payload/bin/kdenlive.exe"
+      }
     },
     {
       "id": "shotcut",
@@ -1065,7 +1138,16 @@
       "official": "https://www.blender.org/download/",
       "stars": 23513,
       "forks": 3871,
-      "note": "Основной код GPL-2.0 или новее. У отдельных компонентов и сборок могут быть дополнительные условия."
+      "note": "Основной код GPL-2.0 или новее. У отдельных компонентов и сборок могут быть дополнительные условия.",
+      "windows_v11": {
+        "file": "blender-5.3.1-windows-x64.zip",
+        "bytes": 425321584,
+        "tag": "5.3.1",
+        "sha256": "7545c1e6e505297e8ba63d2cd6939daeba6c90c91946a8f6b7ef741e334b8005",
+        "url": "https://download.blender.org/release/Blender5.3/blender-5.3.1-windows-x64.zip",
+        "kind": "zip",
+        "entrypoint": "blender-5.3.1-windows-x64/blender.exe"
+      }
     },
     {
       "id": "ffmpeg",
@@ -1082,7 +1164,16 @@
       "licenseUrl": "https://ffmpeg.org/legal.html",
       "official": "https://ffmpeg.org/download.html",
       "stars": 69405,
-      "forks": 14977
+      "forks": 14977,
+      "windows_v11": {
+        "file": "ffmpeg-9.1-full_build.zip",
+        "bytes": 264268459,
+        "tag": "9.1",
+        "sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+        "kind": "zip",
+        "entrypoint": "ffmpeg-9.1-full_build/bin/ffmpeg.exe"
+      }
     },
     {
       "id": "handbrake",
@@ -1163,7 +1254,16 @@
       "licenseUrl": "https://imagemagick.org/license/",
       "official": "https://imagemagick.org/download/",
       "stars": 18079,
-      "forks": 1736
+      "forks": 1736,
+      "windows_v11": {
+        "file": "ImageMagick-7.1.2-37-Q16-HDRI-x64-dll.exe",
+        "bytes": 24778424,
+        "tag": "7.1.2.37",
+        "sha256": "d20a987e441b5860037f6867bd88df6acb3d1991db4884b20832e43f8bca53dc",
+        "url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-37/ImageMagick-7.1.2-37-Q16-HDRI-x64-dll.exe",
+        "kind": "inno",
+        "entrypoint": "{app}/magick.exe"
+      }
     },
     {
       "id": "pandoc",
@@ -1231,7 +1331,16 @@
       "stars": 1715,
       "forks": 124,
       "licenseUrl": "https://github.com/MattMcManis/Axiom/blob/master/LICENSE",
-      "official": "https://github.com/MattMcManis/Axiom/releases"
+      "official": "https://github.com/MattMcManis/Axiom/releases",
+      "windows_v11": {
+        "file": "Axiom.FFmpeg.7z",
+        "bytes": 44094450,
+        "tag": "v1.9.6.1-alpha",
+        "sha256": "58be1c2a59054362598aea1bd408d7583f3ccf5605cebfe979d7b8d09d421295",
+        "url": "https://github.com/MattMcManis/Axiom/releases/download/v1.9.6.1-alpha/Axiom.FFmpeg.7z",
+        "kind": "7z",
+        "entrypoint": "Axiom.exe"
+      }
     },
     {
       "id": "shutter-encoder",
@@ -1247,7 +1356,16 @@
       "official": "https://www.shutterencoder.com/",
       "stars": 2979,
       "forks": 144,
-      "licenseUrl": "https://github.com/paulpacifico/shutter-encoder/blob/master/LICENSE.txt"
+      "licenseUrl": "https://github.com/paulpacifico/shutter-encoder/blob/master/LICENSE.txt",
+      "windows_v11": {
+        "file": "Shutter Encoder 20.6 Windows 64bits.exe",
+        "bytes": 166443224,
+        "tag": "20.6",
+        "sha256": "d895110779cbe5aa386e839094b00eaa9a435c7bfed7b457c448b8fcff2ccd18",
+        "url": "https://www.shutterencoder.com/Shutter%20Encoder%2020.6%20Windows%2064bits.exe",
+        "kind": "inno",
+        "entrypoint": "{app}/Shutter Encoder.exe"
+      }
     },
     {
       "id": "ffmpeg_batch",
@@ -1265,7 +1383,16 @@
       "licenseUrl": "https://github.com/eibols/ffmpeg_batch/blob/master/LICENSE.md",
       "official": "https://github.com/eibols/ffmpeg_batch",
       "sourceOnly": true,
-      "note": "Лицензия относится к оболочке. Поставляемая конфигурация FFmpeg отдельно не проверена."
+      "note": "Лицензия относится к оболочке. Поставляемая конфигурация FFmpeg отдельно не проверена.",
+      "windows_v11": {
+        "file": "FFmpeg_Batch_AV_Converter_Portable_3.2.9_x64.zip",
+        "bytes": 21968224,
+        "tag": "3.2.9",
+        "sha256": "8da025ce855e2d5f6ccce56bb4d36ffb8e9bceb6e49ecf0e05f38b5d47e633fb",
+        "url": "https://github.com/eibols/ffmpeg_batch/releases/download/3.2.9/FFmpeg_Batch_AV_Converter_Portable_3.2.9_x64.zip",
+        "kind": "zip",
+        "entrypoint": "FFBatch.exe"
+      }
     },
     {
       "id": "gimp",
@@ -1281,7 +1408,17 @@
       "official": "https://www.gimp.org/downloads/",
       "stars": 6661,
       "forks": 938,
-      "licenseUrl": "https://github.com/GNOME/gimp/blob/master/COPYING"
+      "licenseUrl": "https://github.com/GNOME/gimp/blob/master/COPYING",
+      "windowsNote": "Системный установщик GIMP. Выберите папку в мастере установки.",
+      "windows_v11": {
+        "file": "gimp-3.2.8-setup.exe",
+        "bytes": 185816224,
+        "tag": "3.2.8.0",
+        "sha256": "1d78874295661d791eaf149982e9b3564888631ea29186da5ff99e8114020a5b",
+        "url": "https://download.gimp.org/gimp/v3.2/windows/gimp-3.2.8-setup.exe",
+        "kind": "installer",
+        "localExe": "gimp-3.2.exe"
+      }
     },
     {
       "id": "krita",
@@ -1297,7 +1434,16 @@
       "official": "https://krita.org/en/download/",
       "stars": 10948,
       "forks": 954,
-      "licenseUrl": "https://github.com/KDE/krita/blob/master/COPYING"
+      "licenseUrl": "https://github.com/KDE/krita/blob/master/COPYING",
+      "windows_v11": {
+        "file": "krita-x64-5.3.5-setup.exe",
+        "bytes": 165679320,
+        "tag": "5.3.5.0",
+        "sha256": "c21930c3d409519a873d3de9793068df954c21a4209c3ac42ef7732f82beaf27",
+        "url": "https://download.kde.org/stable/krita/5.3.5/krita-x64-5.3.5-setup.exe",
+        "kind": "nullsoft",
+        "entrypoint": "bin/krita.exe"
+      }
     },
     {
       "id": "inkscape",
@@ -1313,7 +1459,16 @@
       "source": "https://gitlab.com/inkscape/inkscape",
       "note": "Основной репозиторий проекта расположен на GitLab.",
       "licenseUrl": "https://gitlab.com/inkscape/inkscape/-/blob/master/COPYING",
-      "official": "https://inkscape.org/release/"
+      "official": "https://inkscape.org/release/",
+      "windows_v11": {
+        "file": "inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed_xMx7DJV.msi",
+        "bytes": 170323968,
+        "tag": "1.4.4",
+        "sha256": "2fa033e95113ae83d6430b2479e7e63e4266d0632a5b03f99ee3db9360e3b8b8",
+        "url": "https://media.inkscape.org/dl/resources/file/inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed_xMx7DJV.msi",
+        "kind": "wix",
+        "entrypoint": "PFiles64/Inkscape/bin/inkscape.exe"
+      }
     },
     {
       "id": "darktable",
@@ -1329,7 +1484,16 @@
       "official": "https://www.darktable.org/install/",
       "stars": 13617,
       "forks": 1549,
-      "licenseUrl": "https://github.com/darktable-org/darktable/blob/master/LICENSE"
+      "licenseUrl": "https://github.com/darktable-org/darktable/blob/master/LICENSE",
+      "windows_v11": {
+        "file": "darktable-5.6.2-win64.exe",
+        "bytes": 138844821,
+        "tag": "5.6.2",
+        "sha256": "7f7a1eabcd0a1b548dcfacac842c8203fc85a4175697fb09f90bb891c8931edd",
+        "url": "https://github.com/darktable-org/darktable/releases/download/release-5.6.2/darktable-5.6.2-win64.exe",
+        "kind": "inno",
+        "entrypoint": "{app}/bin/darktable.exe"
+      }
     },
     {
       "id": "rawtherapee",
@@ -1418,7 +1582,16 @@
       "licenseUrl": "https://imageglass.org/license?type=classic",
       "official": "https://imageglass.org/download",
       "stars": 15266,
-      "forks": 782
+      "forks": 782,
+      "windows_v11": {
+        "file": "ImageGlass_10.0.6.906_win-x64.zip",
+        "bytes": 43934433,
+        "tag": "10.0.6.906",
+        "sha256": "3fffebdd7842b9aa9b38411a1daf93d49ddd27e388ab55ec410307c73ef2fc1b",
+        "url": "https://github.com/d2phap/ImageGlass/releases/download/10.0.6.906/ImageGlass_10.0.6.906_win-x64.zip",
+        "kind": "zip",
+        "entrypoint": "ImageGlass_10.0.6.906_win-x64/ImageGlass.exe"
+      }
     },
     {
       "id": "peazip",
@@ -1436,7 +1609,17 @@
       "stars": 8281,
       "forks": 438,
       "licenseUrl": "https://github.com/peazip/PeaZip/blob/sources/LICENSE",
-      "sourceOnly": true
+      "sourceOnly": true,
+      "windowsNote": "Лицензия LGPL относится к интерфейсу. У внешних архиваторов свои условия.",
+      "windows_v11": {
+        "file": "peazip_portable-11.5.0.WIN64.zip",
+        "bytes": 16808637,
+        "tag": "11.5.0",
+        "sha256": "b9e438e3c1b252a57407fce4abc08d3b398b25c4ad8825fd09867ba9967d5c20",
+        "url": "https://github.com/peazip/PeaZip/releases/download/11.5.0/peazip_portable-11.5.0.WIN64.zip",
+        "kind": "zip",
+        "entrypoint": "peazip_portable-11.5.0.WIN64/peazip.exe"
+      }
     },
     {
       "id": "doublecmd",
@@ -1488,7 +1671,16 @@
       "stars": 47249,
       "forks": 3082,
       "licenseUrl": "https://github.com/files-community/Files/blob/main/LICENSE-MIT",
-      "secondLicense": "https://github.com/files-community/Files/blob/main/LICENSE-MPL"
+      "secondLicense": "https://github.com/files-community/Files/blob/main/LICENSE-MPL",
+      "windowsNote": "Установка MSIX через Windows. Каталог размещения выбирает система.",
+      "windows_v11": {
+        "file": "Files.Package_4.4.0.0_x64_arm64.msixbundle",
+        "bytes": 64364517,
+        "tag": "4.4.0",
+        "sha256": "35e61d34901fbd861c2ed25dcda4d3bd519b4181ad934050ebc007cb50f4c4f0",
+        "url": "https://cdn.files.community/files/stable/Files.Package_4.4.0.0_Test/Files.Package_4.4.0.0_x64_arm64.msixbundle",
+        "kind": "installer"
+      }
     },
     {
       "id": "farmanager",
@@ -1504,7 +1696,16 @@
       "official": "https://www.farmanager.com/download.php",
       "stars": 2283,
       "forks": 260,
-      "licenseUrl": "https://github.com/FarGroup/FarManager/blob/master/LICENSE"
+      "licenseUrl": "https://github.com/FarGroup/FarManager/blob/master/LICENSE",
+      "windows_v11": {
+        "file": "Far30b6699.x64.20260614.msi",
+        "bytes": 14794752,
+        "tag": "3.0.6699",
+        "sha256": "d3542edbd4b1943e8ca3deb7c024761224fe87d64726484849bd3fc39256d589",
+        "url": "https://www.farmanager.com/files/Far30b6699.x64.20260614.msi",
+        "kind": "wix",
+        "entrypoint": "Far Manager/Far.exe"
+      }
     },
     {
       "id": "powertoys",
@@ -1520,7 +1721,17 @@
       "stars": 142208,
       "forks": 8788,
       "licenseUrl": "https://github.com/microsoft/PowerToys/blob/main/LICENSE",
-      "official": "https://github.com/microsoft/PowerToys/releases"
+      "official": "https://github.com/microsoft/PowerToys/releases",
+      "windowsNote": "Установщик Microsoft для текущего пользователя.",
+      "windows_v11": {
+        "file": "PowerToysUserSetup-0.102.3290.0-x64.exe",
+        "bytes": 304233344,
+        "tag": "0.102.3290",
+        "sha256": "5b65a6711d21b3ad6b44d84fe7944e1b9cd605d95f4c1533049465d31431884f",
+        "url": "https://github.com/microsoft/PowerToys/releases/download/v0.102.3290/PowerToysUserSetup-0.102.3290.0-x64.exe",
+        "kind": "installer",
+        "localExe": "PowerToys.exe"
+      }
     },
     {
       "id": "rufus",
@@ -1536,7 +1747,16 @@
       "official": "https://rufus.ie/",
       "stars": 38682,
       "forks": 3226,
-      "licenseUrl": "https://github.com/pbatard/rufus/blob/master/LICENSE.txt"
+      "licenseUrl": "https://github.com/pbatard/rufus/blob/master/LICENSE.txt",
+      "windows_v11": {
+        "file": "rufus-4.16.exe",
+        "bytes": 1985016,
+        "tag": "4.16",
+        "sha256": "8351a56c134aa6dd26a930d702cc3fd57f11ef90b17e55a8de960d5a73d46cfc",
+        "url": "https://github.com/pbatard/rufus/releases/download/v4.16/rufus-4.16.exe",
+        "kind": "portable",
+        "entrypoint": "rufus-4.16.exe"
+      }
     },
     {
       "id": "ventoy",
@@ -1598,7 +1818,16 @@
       "stars": 4786,
       "forks": 313,
       "licenseUrl": "https://github.com/windirstat/windirstat/blob/master/LICENSE.md",
-      "official": "https://github.com/windirstat/windirstat/releases"
+      "official": "https://github.com/windirstat/windirstat/releases",
+      "windows_v11": {
+        "file": "WinDirStat-x64.msi",
+        "bytes": 2486272,
+        "tag": "2.9.3",
+        "sha256": "96c4c4beb63c7c5ad6b1a206f96560d7a9a2b6063f3cd175a82f392977a9af5d",
+        "url": "https://github.com/windirstat/windirstat/releases/download/release/v2.9.3/WinDirStat-x64.msi",
+        "kind": "wix",
+        "entrypoint": "PFiles64/WinDirStat/WinDirStat.exe"
+      }
     },
     {
       "id": "crystaldiskinfo",
@@ -1614,7 +1843,16 @@
       "official": "https://crystalmark.info/en/software/crystaldiskinfo/",
       "stars": 3570,
       "forks": 303,
-      "licenseUrl": "https://github.com/hiyohiyo/CrystalDiskInfo/blob/master/LICENSE.txt"
+      "licenseUrl": "https://github.com/hiyohiyo/CrystalDiskInfo/blob/master/LICENSE.txt",
+      "windows_v11": {
+        "file": "CrystalDiskInfo9_9_5.exe",
+        "bytes": 6213144,
+        "tag": "9.9.5",
+        "sha256": "17cf38131d89003c666d499ccb62b5b9418b0127d7f362aeefeaa048481a8912",
+        "url": "https://sourceforge.net/projects/crystaldiskinfo/files/9.9.5/CrystalDiskInfo9_9_5.exe/download",
+        "kind": "inno",
+        "entrypoint": "{app}/DiskInfo64.exe"
+      }
     },
     {
       "id": "librehardwaremonitor",
@@ -1653,7 +1891,16 @@
       "licenseUrl": "https://crystalmark.info/en/software/crystaldiskmark/crystaldiskmark-license/",
       "official": "https://crystalmark.info/en/software/crystaldiskmark/",
       "stars": 831,
-      "forks": 74
+      "forks": 74,
+      "windows_v11": {
+        "file": "CrystalDiskMark9_0_3.exe",
+        "bytes": 4523144,
+        "tag": "9.0.3",
+        "sha256": "1a255154e116a533f86535bc362f101e32d6171604cde9b6b554335856917e5e",
+        "url": "https://sourceforge.net/projects/crystaldiskmark/files/9.0.3/CrystalDiskMark9_0_3.exe",
+        "kind": "inno",
+        "entrypoint": "{app}/DiskMark64.exe"
+      }
     },
     {
       "id": "smartmontools",
@@ -1669,7 +1916,16 @@
       "official": "https://www.smartmontools.org/",
       "stars": 1541,
       "forks": 312,
-      "licenseUrl": "https://github.com/smartmontools/smartmontools/blob/main/COPYING"
+      "licenseUrl": "https://github.com/smartmontools/smartmontools/blob/main/COPYING",
+      "windows_v11": {
+        "file": "smartmontools-7.5.win32-setup.exe",
+        "bytes": 1508408,
+        "tag": "7.5",
+        "sha256": "896337fcc253220614cf8cdbd5cf2321c5aa326a37a04160a672a281e6104c70",
+        "url": "https://github.com/smartmontools/smartmontools/releases/download/RELEASE_7_5/smartmontools-7.5.win32-setup.exe",
+        "kind": "nullsoft",
+        "entrypoint": "bin/smartctl.exe"
+      }
     },
     {
       "id": "firefox",
@@ -1685,7 +1941,16 @@
       "licenseUrl": "https://github.com/mozilla-firefox/firefox/blob/main/toolkit/content/license.html.mako",
       "official": "https://www.firefox.com/",
       "stars": 14120,
-      "forks": 1922
+      "forks": 1922,
+      "windows_v11": {
+        "file": "Firefox Setup 162.0.exe",
+        "bytes": 97481160,
+        "tag": "162.0",
+        "sha256": "d39a510cb4c0053ff75619cd7ef2a26e6eb7cea7f3b0ba1dcc441d2002431990",
+        "url": "https://download-installer.cdn.mozilla.net/pub/firefox/releases/162.0/win64/en-US/Firefox%20Setup%20162.0.exe",
+        "kind": "nullsoft",
+        "entrypoint": "core/firefox.exe"
+      }
     },
     {
       "id": "brave-browser",
@@ -1701,7 +1966,16 @@
       "official": "https://brave.com/download/",
       "stars": 24465,
       "forks": 3315,
-      "licenseUrl": "https://github.com/brave/brave-browser/blob/master/LICENSE"
+      "licenseUrl": "https://github.com/brave/brave-browser/blob/master/LICENSE",
+      "windows_v11": {
+        "file": "brave-v1.101.63-win32-x64.zip",
+        "bytes": 263967914,
+        "tag": "v1.101.63",
+        "sha256": "55bb94b9230092714b6db6f211a4a2acc836e3f0b6789cd858b9012db0291fe7",
+        "url": "https://github.com/brave/brave-browser/releases/download/v1.101.63/brave-v1.101.63-win32-x64.zip",
+        "kind": "zip",
+        "entrypoint": "brave.exe"
+      }
     },
     {
       "id": "chromium",
@@ -1717,7 +1991,17 @@
       "official": "https://www.chromium.org/getting-involved/download-chromium/",
       "stars": 25567,
       "forks": 9561,
-      "licenseUrl": "https://github.com/chromium/chromium/blob/main/LICENSE"
+      "licenseUrl": "https://github.com/chromium/chromium/blob/main/LICENSE",
+      "windowsNote": "Официальный снимок Chromium для Windows x64. Версия соответствует ревизии сборки.",
+      "windows_v11": {
+        "file": "chrome-win.zip",
+        "bytes": 498768209,
+        "tag": "1771677",
+        "sha256": "dfa69f3c58205ed3d9ef91340d555a6397a31eba2906f64af18804be387969ac",
+        "url": "https://storage.googleapis.com/chromium-browser-snapshots/Win_x64/1771677/chrome-win.zip",
+        "kind": "zip",
+        "entrypoint": "chrome-win/chrome.exe"
+      }
     },
     {
       "id": "librewolf",
@@ -1733,7 +2017,16 @@
       "source": "https://codeberg.org/librewolf",
       "note": "GitHub ведёт на сообщество проекта. Основные исходники хранятся на Codeberg.",
       "licenseUrl": "https://librewolf.net/license-disclaimers/",
-      "official": "https://librewolf.net/installation/windows/"
+      "official": "https://librewolf.net/installation/windows/",
+      "windows_v11": {
+        "file": "librewolf-162.0-1-windows-x86_64-setup.exe",
+        "bytes": 175259264,
+        "tag": "162.0-1",
+        "sha256": "575c1c1fef1b6494fe093f7754f1e64d4cedd4bd6d62eee455620132a74b03a8",
+        "url": "https://dl.librewolf.net/librewolf/162.0-1/librewolf-162.0-1-windows-x86_64-setup.exe",
+        "kind": "nullsoft",
+        "entrypoint": "librewolf.exe"
+      }
     },
     {
       "id": "tor-browser",
@@ -1749,7 +2042,16 @@
       "source": "https://gitlab.torproject.org/tpo/applications/tor-browser",
       "note": "GitHub ведёт на загрузчик для Linux. Исходники браузера на GitLab. У расширений свои лицензии.",
       "licenseUrl": "https://support.torproject.org/about-tor/using-and-sharing/distributing/",
-      "official": "https://www.torproject.org/download/"
+      "official": "https://www.torproject.org/download/",
+      "windows_v11": {
+        "file": "tor-browser-windows-x86_64-portable-16.0.3.exe",
+        "bytes": 126556864,
+        "tag": "16.0.3",
+        "sha256": "824eecb64bea43d9f312f375d8601563958493909ffd6c3f2372bcc13da5284a",
+        "url": "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.3/tor-browser-windows-x86_64-portable-16.0.3.exe",
+        "kind": "nullsoft",
+        "entrypoint": "Browser/firefox.exe"
+      }
     },
     {
       "id": "ollama",
@@ -1789,7 +2091,16 @@
       "stars": 139152,
       "forks": 27149,
       "licenseUrl": "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE",
-      "official": "https://github.com/ggml-org/llama.cpp/releases"
+      "official": "https://github.com/ggml-org/llama.cpp/releases",
+      "windows_v11": {
+        "file": "llama-b13171-bin-win-vulkan-x64.zip",
+        "bytes": 39010051,
+        "tag": "b13171",
+        "sha256": "71436f810fce3195ce5f90603184cc14da31f5401c60d1624ef8c723ff74a0cd",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-win-vulkan-x64.zip",
+        "kind": "zip",
+        "entrypoint": "llama-cli.exe"
+      }
     },
     {
       "id": "comfyui",
@@ -1805,7 +2116,16 @@
       "stars": 151200,
       "forks": 18163,
       "licenseUrl": "https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE",
-      "official": "https://github.com/Comfy-Org/ComfyUI/releases"
+      "official": "https://github.com/Comfy-Org/ComfyUI/releases",
+      "windows_v11": {
+        "file": "Comfy Desktop Setup 1.2.5 - Build 2612089j3jd34zh-x64.exe",
+        "bytes": 223218704,
+        "tag": "1.2.5",
+        "sha256": "5cf16a4ce0057b3056773bf4325f5d3ad3c4b8317496c199cafd10ec46879044",
+        "url": "https://download.todesktop.com/241130tqe9q3y/Comfy%20Desktop%20Setup%201.2.5%20-%20Build%202612089j3jd34zh-x64.exe",
+        "kind": "nullsoft",
+        "entrypoint": "payload/Comfy Desktop.exe"
+      }
     },
     {
       "id": "anything-llm",
@@ -1823,7 +2143,16 @@
       "stars": 69199,
       "forks": 7853,
       "licenseUrl": "https://github.com/Mintplex-Labs/anything-llm/blob/master/LICENSE",
-      "sourceOnly": true
+      "sourceOnly": true,
+      "windows_v11": {
+        "file": "AnythingLLMDesktop.exe",
+        "bytes": 303995208,
+        "tag": "v1.21.0",
+        "sha256": "d03bf84b539cc852701ebd04cba1abf51c5b07bbced08e5b3ba298fbc38a6cdd",
+        "url": "https://github.com/Mintplex-Labs/anything-llm/releases/download/v1.21.0/AnythingLLMDesktop.exe",
+        "kind": "exe",
+        "entrypoint": "payload/AnythingLLM.exe"
+      }
     },
     {
       "github": "videolan/vlc",
@@ -1839,7 +2168,16 @@
       "licenseUrl": "https://github.com/videolan/vlc/blob/master/COPYING",
       "cover": 0,
       "icon": "audio",
-      "official": "https://www.videolan.org/vlc/"
+      "official": "https://www.videolan.org/vlc/",
+      "windows_v11": {
+        "file": "vlc-3.0.24-win64.zip",
+        "bytes": 82765861,
+        "tag": "3.0.24",
+        "sha256": "fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323",
+        "url": "https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.zip",
+        "kind": "zip",
+        "entrypoint": "vlc-3.0.24/vlc.exe"
+      }
     },
     {
       "github": "mpv-player/mpv",
@@ -1878,7 +2216,16 @@
       "licenseUrl": "https://github.com/Aleksoid1978/MPC-BE/blob/master/LICENSE.txt",
       "cover": 2,
       "icon": "audio",
-      "official": "https://github.com/Aleksoid1978/MPC-BE/releases"
+      "official": "https://github.com/Aleksoid1978/MPC-BE/releases",
+      "windows_v11": {
+        "file": "MPC-BE.1.9.3.x64.7z",
+        "bytes": 15345635,
+        "tag": "1.9.3",
+        "sha256": "db3d833548065b783bdbd415a685ffda2cf49d932d4ab7bf6d03781df4c66115",
+        "url": "https://github.com/Aleksoid1978/MPC-BE/releases/download/1.9.3/MPC-BE.1.9.3.x64.7z",
+        "kind": "7z",
+        "entrypoint": "MPC-BE.1.9.3.x64/mpc-be64.exe"
+      }
     },
     {
       "github": "audacity/audacity",
@@ -1894,7 +2241,16 @@
       "licenseUrl": "https://github.com/audacity/audacity/blob/master/LICENSE.txt",
       "cover": 3,
       "icon": "audio",
-      "official": "https://www.audacityteam.org/download/"
+      "official": "https://www.audacityteam.org/download/",
+      "windows_v11": {
+        "file": "audacity-win-4.0.2-x86_64.msi",
+        "bytes": 49823744,
+        "tag": "4.0.2.263060742",
+        "sha256": "ff6cad670befee96fee563056965fa5e17bfa8c7ea3aba10c461c18799409e22",
+        "url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi",
+        "kind": "wix",
+        "entrypoint": "Audacity 4/bin/Audacity4.exe"
+      }
     },
     {
       "github": "Ardour/ardour",
@@ -1911,7 +2267,16 @@
       "cover": 4,
       "icon": "audio",
       "note": "GPL относится к исходному коду. Проект может взимать плату за готовые сборки.",
-      "official": "https://ardour.org/download.html"
+      "official": "https://ardour.org/download.html",
+      "windowsNote": "Полная версия из Ubuntu через WSL 2 и WSLg. Нативный установщик Windows предоставляется отдельно издателем.",
+      "windows_v11": {
+        "file": "ubuntu-base-24.04.5-base-amd64.tar.gz",
+        "bytes": 30028293,
+        "tag": "24.04.5",
+        "sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86",
+        "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz",
+        "kind": "wsl"
+      }
     },
     {
       "github": "LMMS/lmms",
@@ -1927,7 +2292,16 @@
       "licenseUrl": "https://github.com/LMMS/lmms/blob/master/LICENSE.txt",
       "cover": 5,
       "icon": "audio",
-      "official": "https://lmms.io/download"
+      "official": "https://lmms.io/download",
+      "windows_v11": {
+        "file": "lmms-1.2.2-win64.exe",
+        "bytes": 36829951,
+        "tag": "1.2.2",
+        "sha256": "5f20af1d782468507417d0785826b1f064fadba88ed1691e2def269922ace56b",
+        "url": "https://github.com/LMMS/lmms/releases/download/v1.2.2/lmms-1.2.2-win64.exe",
+        "kind": "nullsoft",
+        "entrypoint": "lmms.exe"
+      }
     },
     {
       "github": "mixxxdj/mixxx",
@@ -1943,7 +2317,16 @@
       "licenseUrl": "https://github.com/mixxxdj/mixxx/blob/main/COPYING",
       "cover": 0,
       "icon": "audio",
-      "official": "https://mixxx.org/download/"
+      "official": "https://mixxx.org/download/",
+      "windows_v11": {
+        "file": "mixxx-2.5.6-win64.msi",
+        "bytes": 120659968,
+        "tag": "2.5.6",
+        "sha256": "0d1f01a1f5c2e4d4180cd462e60365d0230b405808e7bd2b6625b62a53a29c72",
+        "url": "https://downloads.mixxx.org/releases/2.5.6/mixxx-2.5.6-win64.msi",
+        "kind": "wix",
+        "entrypoint": "Mixxx/mixxx.exe"
+      }
     },
     {
       "github": "VSCodium/vscodium",
@@ -2040,7 +2423,16 @@
       "licenseUrl": "https://github.com/git-for-windows/git/blob/main/COPYING",
       "cover": 4,
       "icon": "encode",
-      "official": "https://gitforwindows.org/"
+      "official": "https://gitforwindows.org/",
+      "windows_v11": {
+        "file": "PortableGit-2.56.1.2-64-bit.7z.exe",
+        "bytes": 69576064,
+        "tag": "v2.56.1.windows.2",
+        "sha256": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391",
+        "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+        "kind": "exe",
+        "entrypoint": "cmd/git.exe"
+      }
     },
     {
       "github": "neovim/neovim",
@@ -2168,7 +2560,16 @@
       "cover": 2,
       "icon": "encode",
       "note": "Ранее SQLiteStudio. GPL-3.0 с исключением для OpenSSL.",
-      "official": "https://github.com/pawelsalawa/letos/releases"
+      "official": "https://github.com/pawelsalawa/letos/releases",
+      "windows_v11": {
+        "file": "letos-4.0.4-windows-x64.zip",
+        "bytes": 50229162,
+        "tag": "4.0.4",
+        "sha256": "f50cb9605baa7f369017d02a3adbfe70cd4aecf6272fbf766cda261854a8b074",
+        "url": "https://github.com/pawelsalawa/letos/releases/download/4.0.4/letos-4.0.4-windows-x64.zip",
+        "kind": "zip",
+        "entrypoint": "Letos/letos.exe"
+      }
     },
     {
       "github": "nextcloud/desktop",
@@ -2184,7 +2585,16 @@
       "licenseUrl": "https://github.com/nextcloud/desktop/blob/master/COPYING",
       "cover": 3,
       "icon": "document",
-      "official": "https://nextcloud.com/install/"
+      "official": "https://nextcloud.com/install/",
+      "windows_v11": {
+        "file": "Nextcloud-35.0.5-x64.msi",
+        "bytes": 62865408,
+        "tag": "35.0.5",
+        "sha256": "e9e5d62e902ac5f713d919c4f7d2615de6e38b9c763603427e11e5a524242879",
+        "url": "https://github.com/nextcloud-releases/desktop/releases/download/v35.0.5/Nextcloud-35.0.5-x64.msi",
+        "kind": "wix",
+        "entrypoint": "PFiles/Nextcloud/nextcloud.exe"
+      }
     },
     {
       "github": "syncthing/syncthing",
@@ -2268,7 +2678,16 @@
       "cover": 0,
       "icon": "document",
       "note": "Код GPL-2.0 или новее, готовая сборка GPL-3.0 или новее. См. исключение OpenSSL.",
-      "official": "https://www.qbittorrent.org/download"
+      "official": "https://www.qbittorrent.org/download",
+      "windows_v11": {
+        "file": "qbittorrent_5.3.1_x64_setup.exe",
+        "bytes": 50567475,
+        "tag": "5.3.1",
+        "sha256": "836d0f415fdf195cb861a3bc88ac603d2bf4480f78a334d512ad0e458e7c8db5",
+        "url": "https://sourceforge.net/projects/qbittorrent/files/qbittorrent-win32/qbittorrent-5.3.1/qbittorrent_5.3.1_x64_setup.exe/download",
+        "kind": "nullsoft",
+        "entrypoint": "qbittorrent.exe"
+      }
     },
     {
       "github": "transmission/transmission",
@@ -2284,7 +2703,16 @@
       "licenseUrl": "https://github.com/transmission/transmission/blob/main/COPYING",
       "cover": 1,
       "icon": "document",
-      "official": "https://transmissionbt.com/download"
+      "official": "https://transmissionbt.com/download",
+      "windows_v11": {
+        "file": "transmission-4.1.4-x64.msi",
+        "bytes": 23457792,
+        "tag": "4.1.4",
+        "sha256": "cf51e5772f39a3ead3c8f763b689399b9b4b8b016a4c0ca68ab5d6c634be2e1c",
+        "url": "https://github.com/transmission/transmission/releases/download/4.1.4/transmission-4.1.4-x64.msi",
+        "kind": "wix",
+        "entrypoint": "PFiles/Transmission/transmission-qt.exe"
+      }
     },
     {
       "github": "kovidgoyal/calibre",
@@ -2300,7 +2728,16 @@
       "licenseUrl": "https://github.com/kovidgoyal/calibre/blob/master/LICENSE",
       "cover": 2,
       "icon": "document",
-      "official": "https://calibre-ebook.com/download"
+      "official": "https://calibre-ebook.com/download",
+      "windows_v11": {
+        "file": "calibre-64bit-9.20.0.msi",
+        "bytes": 296718336,
+        "tag": "9.20.0",
+        "sha256": "bfc1e32611813f39241e297ad90c174cf80b27cda0003cbde904dbd19e20ca3b",
+        "url": "https://download.calibre-ebook.com/9.20.0/calibre-64bit-9.20.0.msi",
+        "kind": "wix",
+        "entrypoint": "PFiles64/Calibre2/calibre.exe"
+      }
     },
     {
       "github": "sumatrapdfreader/sumatrapdf",
@@ -2316,7 +2753,16 @@
       "licenseUrl": "https://github.com/sumatrapdfreader/sumatrapdf/blob/master/COPYING",
       "cover": 3,
       "icon": "document",
-      "official": "https://www.sumatrapdfreader.org/download-free-pdf-viewer"
+      "official": "https://www.sumatrapdfreader.org/download-free-pdf-viewer",
+      "windows_v11": {
+        "file": "SumatraPDF-3.6.1-64.zip",
+        "bytes": 10031830,
+        "tag": "3.6.1",
+        "sha256": "98b33a518d42986856d225064b0cd2d3643ecf78cbf84ab873d26cc51877a544",
+        "url": "https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64.zip",
+        "kind": "zip",
+        "entrypoint": "SumatraPDF-3.6.1-64.exe"
+      }
     },
     {
       "github": "KDE/okular",
@@ -2332,7 +2778,17 @@
       "licenseUrl": "https://apps.kde.org/okular/",
       "cover": 4,
       "icon": "document",
-      "official": "https://okular.kde.org/download/"
+      "official": "https://okular.kde.org/download/",
+      "windowsNote": "Сборка ветки релиза из KDE CI. Доступность файла зависит от срока хранения.",
+      "windows_v11": {
+        "file": "okular-release_26.12-8376-windows-cl-msvc2026-x86_64.7z",
+        "bytes": 163597941,
+        "tag": "26.12.8376",
+        "sha256": "4ed98e79fbb895835802e79494b523c1ecff2ae983b993d3567f9d7e81162636",
+        "url": "https://cdn.kde.org/ci-builds/graphics/okular/release-26.12/windows/okular-release_26.12-8376-windows-cl-msvc2026-x86_64.7z",
+        "kind": "7z",
+        "entrypoint": "bin/okular.exe"
+      }
     },
     {
       "github": "laurent22/joplin",
@@ -2349,7 +2805,16 @@
       "cover": 5,
       "icon": "document",
       "note": "Только клиент. Названия и логотипы не входят в лицензию кода.",
-      "official": "https://joplinapp.org/help/install/"
+      "official": "https://joplinapp.org/help/install/",
+      "windows_v11": {
+        "file": "JoplinPortable.exe",
+        "bytes": 368718896,
+        "tag": "v3.7.24",
+        "sha256": "e0c4e11a0c5ae00ff93dfa0ca6172bde49c739ed85fdd19a6cfbaad0fa247057",
+        "url": "https://github.com/laurent22/joplin/releases/download/v3.7.24/JoplinPortable.exe",
+        "kind": "standalone",
+        "entrypoint": "JoplinPortable.exe"
+      }
     },
     {
       "github": "logseq/logseq",
@@ -2407,7 +2872,16 @@
       "licenseUrl": "https://github.com/Zettlr/Zettlr/blob/develop/LICENSE",
       "cover": 1,
       "icon": "document",
-      "official": "https://www.zettlr.com/download"
+      "official": "https://www.zettlr.com/download",
+      "windows_v11": {
+        "file": "Zettlr-4.11.1-x64.exe",
+        "bytes": 166614336,
+        "tag": "4.11.1",
+        "sha256": "61d80ed4e5d8ab51c3d33cbb9abab0642a690e6952e9d5a1e59967a6ac9a4533",
+        "url": "https://github.com/Zettlr/Zettlr/releases/download/v4.11.1/Zettlr-4.11.1-x64.exe",
+        "kind": "nullsoft",
+        "entrypoint": "payload/Zettlr.exe"
+      }
     },
     {
       "github": "thunderbird/thunderbird-desktop",
@@ -2423,7 +2897,16 @@
       "licenseUrl": "https://github.com/thunderbird/thunderbird-desktop/blob/main/mail/app/nsMailApp.cpp",
       "cover": 2,
       "icon": "document",
-      "official": "https://www.thunderbird.net/"
+      "official": "https://www.thunderbird.net/",
+      "windows_v11": {
+        "file": "Thunderbird Setup 162.0.exe",
+        "bytes": 90004424,
+        "tag": "162.0",
+        "sha256": "11fb2870b6709bc25ed8042d05f1eaf66d918cf3cc305bb672d421b7b9e65264",
+        "url": "https://download-installer.cdn.mozilla.net/pub/thunderbird/releases/162.0/win64/en-US/Thunderbird%20Setup%20162.0.exe",
+        "kind": "nullsoft",
+        "entrypoint": "core/thunderbird.exe"
+      }
     },
     {
       "github": "Betterbird/thunderbird-patches",
@@ -2440,7 +2923,16 @@
       "cover": 4,
       "icon": "document",
       "note": "GitHub ведёт к патчам для Thunderbird.",
-      "official": "https://www.betterbird.eu/downloads/"
+      "official": "https://www.betterbird.eu/downloads/",
+      "windows_v11": {
+        "file": "betterbird-153.9.0esr-bb15.en-US.win64.installer.exe",
+        "bytes": 85961528,
+        "tag": "153.9.0",
+        "sha256": "7087c299c334920068a41756c227358abc0a364b2541ded44ef4352506923886",
+        "url": "https://www.betterbird.eu/downloads/WindowsInstaller/betterbird-153.9.0esr-bb15.en-US.win64.installer.exe",
+        "kind": "nullsoft",
+        "entrypoint": "core/betterbird.exe"
+      }
     },
     {
       "github": "FreeCAD/FreeCAD",
@@ -2456,7 +2948,16 @@
       "licenseUrl": "https://github.com/FreeCAD/FreeCAD/blob/main/LICENSE",
       "cover": 5,
       "icon": "model",
-      "official": "https://www.freecad.org/downloads.php"
+      "official": "https://www.freecad.org/downloads.php",
+      "windows_v11": {
+        "file": "FreeCAD_26.3-Windows-x86_64.7z",
+        "bytes": 361281290,
+        "tag": "26.3",
+        "sha256": "097f7bb05e43770583599ed9f079ae3a70649be23a776fa7c426cb33c3413a5a",
+        "url": "https://github.com/FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Windows-x86_64.7z",
+        "kind": "7z",
+        "entrypoint": "FreeCAD_26.3-Windows-x86_64/bin/freecad.exe"
+      }
     },
     {
       "github": "KiCad/kicad-source-mirror",
@@ -2472,7 +2973,16 @@
       "licenseUrl": "https://github.com/KiCad/kicad-source-mirror/blob/master/LICENSE",
       "cover": 0,
       "icon": "model",
-      "official": "https://www.kicad.org/download/"
+      "official": "https://www.kicad.org/download/",
+      "windows_v11": {
+        "file": "kicad-10.0.8-x86_64.exe",
+        "bytes": 969079176,
+        "tag": "10.0.8",
+        "sha256": "5652b9ed52fca4aa63ec2ec61c8bfd4fab4f6a2fbfdb441def2972b0e9b2dfc7",
+        "url": "https://github.com/KiCad/kicad-source-mirror/releases/download/10.0.8/kicad-10.0.8-x86_64.exe",
+        "kind": "nullsoft",
+        "entrypoint": "bin/kicad.exe"
+      }
     },
     {
       "github": "openscad/openscad",
@@ -2488,7 +2998,16 @@
       "licenseUrl": "https://github.com/openscad/openscad/blob/master/COPYING",
       "cover": 1,
       "icon": "model",
-      "official": "https://openscad.org/downloads.html"
+      "official": "https://openscad.org/downloads.html",
+      "windows_v11": {
+        "file": "OpenSCAD-2021.01-x86-64-Installer.exe",
+        "bytes": 21876824,
+        "tag": "2021.01",
+        "sha256": "fbe1e590e1af2af863f5d92bd263eb4644d0ee29352e3ab566366e87a8f6ed12",
+        "url": "https://files.openscad.org/OpenSCAD-2021.01-x86-64-Installer.exe",
+        "kind": "nullsoft",
+        "entrypoint": "openscad.exe"
+      }
     },
     {
       "github": "OrcaSlicer/OrcaSlicer",
@@ -2539,7 +3058,16 @@
       "licenseUrl": "https://github.com/prusa3d/PrusaSlicer/blob/master/LICENSE",
       "cover": 3,
       "icon": "model",
-      "official": "https://github.com/prusa3d/PrusaSlicer/releases"
+      "official": "https://github.com/prusa3d/PrusaSlicer/releases",
+      "windows_v11": {
+        "file": "PrusaSlicer-2.9.8.zip",
+        "bytes": 106606548,
+        "tag": "version_2.9.8",
+        "sha256": "225b91c988d06b0d6a41baf3bbe213dd6c0b6d4d3513f2f693d564207d080246",
+        "url": "https://github.com/prusa3d/PrusaSlicer/releases/download/version_2.9.8/PrusaSlicer-2.9.8.zip",
+        "kind": "zip",
+        "entrypoint": "PrusaSlicer-2.9.8/prusa-slicer.exe"
+      }
     },
     {
       "github": "Ultimaker/Cura",
@@ -2555,7 +3083,16 @@
       "licenseUrl": "https://github.com/Ultimaker/Cura/blob/main/LICENSE",
       "cover": 4,
       "icon": "model",
-      "official": "https://github.com/Ultimaker/Cura/releases"
+      "official": "https://github.com/Ultimaker/Cura/releases",
+      "windows_v11": {
+        "file": "UltiMaker-Cura-5.14.1-win64-X64.exe",
+        "bytes": 175670856,
+        "tag": "5.14.1",
+        "sha256": "a81e9f821e798597922d451acff0e01ce8759141751893a3da2cfd6f135b9c66",
+        "url": "https://github.com/Ultimaker/Cura/releases/download/5.14.1/UltiMaker-Cura-5.14.1-win64-X64.exe",
+        "kind": "nullsoft",
+        "entrypoint": "UltiMaker-Cura.exe"
+      }
     },
     {
       "github": "godotengine/godot",
@@ -2595,7 +3132,16 @@
       "cover": 0,
       "icon": "model",
       "note": "Редактор и движок MIT, облачные услуги не входят в каталог.",
-      "official": "https://github.com/4ian/GDevelop/releases"
+      "official": "https://github.com/4ian/GDevelop/releases",
+      "windows_v11": {
+        "file": "GDevelop-5-Setup-5.6.289.exe",
+        "bytes": 164284464,
+        "tag": "5.6.289",
+        "sha256": "1e013fb57bfc02a5c1e26f0ba893ef874a6c8045b52a18d78a1118436889d97c",
+        "url": "https://github.com/4ian/GDevelop/releases/download/v5.6.289/GDevelop-5-Setup-5.6.289.exe",
+        "kind": "nullsoft",
+        "entrypoint": "payload/GDevelop.exe"
+      }
     },
     {
       "github": "qemu/qemu",
@@ -2611,7 +3157,16 @@
       "licenseUrl": "https://github.com/qemu/qemu/blob/master/COPYING",
       "cover": 1,
       "icon": "document",
-      "official": "https://www.qemu.org/download/"
+      "official": "https://www.qemu.org/download/",
+      "windows_v11": {
+        "file": "qemu-w64-setup-20260811.exe",
+        "bytes": 206615928,
+        "tag": "11.1.0",
+        "sha256": "f98a8aeb5f7faea9765b6dee28316c266cd179d80354a2fed8e50176f9a2e59f",
+        "url": "https://qemu.weilnetz.de/w64/2026/qemu-w64-setup-20260811.exe",
+        "kind": "nullsoft",
+        "entrypoint": "qemu-system-x86_64.exe"
+      }
     },
     {
       "github": "VirtualBox/virtualbox",
@@ -2628,7 +3183,16 @@
       "cover": 2,
       "icon": "document",
       "note": "Только базовый пакет GPL-3.0. Extension Pack исключён.",
-      "official": "https://www.virtualbox.org/wiki/Downloads"
+      "official": "https://www.virtualbox.org/wiki/Downloads",
+      "windowsNote": "Системный установщик Oracle. Устанавливает драйверы и сетевые компоненты. Не включает Extension Pack.",
+      "windows_v11": {
+        "file": "VirtualBox-7.2.22-175245-Win.exe",
+        "bytes": 178101352,
+        "tag": "7.2.22",
+        "sha256": "afd0ff1656cbe04ed88ce619594ae021419d97cce89fa9bdc443e9a963f1713f",
+        "url": "https://download.virtualbox.org/virtualbox/7.2.22/VirtualBox-7.2.22-175245-Win.exe",
+        "kind": "installer"
+      }
     },
     {
       "github": "cryptomator/cryptomator",
@@ -2644,7 +3208,16 @@
       "licenseUrl": "https://github.com/cryptomator/cryptomator/blob/develop/LICENSE.txt",
       "cover": 3,
       "icon": "document",
-      "official": "https://cryptomator.org/downloads/"
+      "official": "https://cryptomator.org/downloads/",
+      "windows_v11": {
+        "file": "Cryptomator-1.19.7-x64.msi",
+        "bytes": 53231616,
+        "tag": "1.19.7",
+        "sha256": "e8079987c521549ed32ca37db2480417f31824ef847771428590f01c9e2442f5",
+        "url": "https://github.com/cryptomator/cryptomator/releases/download/1.19.7/Cryptomator-1.19.7-x64.msi",
+        "kind": "wix",
+        "entrypoint": "PFiles64/Cryptomator/Cryptomator.exe"
+      }
     },
     {
       "github": "gpg/gnupg",
@@ -2660,7 +3233,16 @@
       "licenseUrl": "https://github.com/gpg/gnupg/blob/master/COPYING",
       "cover": 4,
       "icon": "document",
-      "official": "https://gnupg.org/download/"
+      "official": "https://gnupg.org/download/",
+      "windows_v11": {
+        "file": "gnupg-w32-2.5.24_20260923.exe",
+        "bytes": 5804864,
+        "tag": "2.5.24",
+        "sha256": "ea6f9dee2cccd83287432625b8b399173805add81d27067fcaf019c0c4da1ad8",
+        "url": "https://gnupg.org/ftp/gcrypt/binary/gnupg-w32-2.5.24_20260923.exe",
+        "kind": "nullsoft",
+        "entrypoint": "bin/gpg.exe"
+      }
     },
     {
       "github": "KDE/kleopatra",
@@ -2676,7 +3258,16 @@
       "licenseUrl": "https://github.com/KDE/kleopatra/blob/master/src/main.cpp",
       "cover": 5,
       "icon": "document",
-      "official": "https://apps.kde.org/kleopatra/"
+      "official": "https://apps.kde.org/kleopatra/",
+      "windows_v11": {
+        "file": "gpg4win-5.1.2.exe",
+        "bytes": 44836536,
+        "tag": "5.1.2",
+        "sha256": "6bd36865f951c299e559ecb891f22e19b6fa0f4dfedc596f73d259f8365408eb",
+        "url": "https://files.gpg4win.org/gpg4win-5.1.2.exe",
+        "kind": "nullsoft",
+        "entrypoint": "bin/kleopatra.exe"
+      }
     },
     {
       "github": "NickeManarin/ScreenToGif",
@@ -2734,5 +3325,5 @@
       "model weights"
     ]
   },
-  "revision": 5
+  "revision": 6
 }

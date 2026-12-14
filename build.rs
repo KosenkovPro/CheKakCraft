@@ -25,6 +25,34 @@ fn main() {
             "License review required for {}",
             app["name"]
         );
+        if let Some(pkg) = app.get("windows_v11") {
+            let name = pkg["file"].as_str().expect("Windows package name");
+            assert!(!name.contains(['/', ':', '\\']) && !name.contains(".."));
+            let hash = pkg["sha256"].as_str().expect("missing package digest");
+            assert!(hash.len() == 64 && hash.bytes().all(|c| c.is_ascii_hexdigit()));
+            assert!(
+                pkg["bytes"].as_u64().unwrap() > 0
+                    && pkg["url"].as_str().unwrap().starts_with("https://")
+            );
+            match pkg["kind"].as_str().unwrap() {
+                "wsl" => assert!(matches!(app["id"].as_str(), Some("ardour" | "remmina"))),
+                "installer" => assert!(
+                    name.ends_with(".exe")
+                        || name.ends_with(".msixbundle")
+                        || name.ends_with(".msi")
+                ),
+                "zip" | "7z" | "exe" | "inno" | "nullsoft" | "portable" | "standalone" | "msi"
+                | "wix" => {
+                    let rel = pkg["entrypoint"].as_str().unwrap();
+                    assert!(
+                        rel.ends_with(".exe")
+                            && !rel.contains([':', '\\'])
+                            && rel.split('/').all(|c| !matches!(c, "" | "." | ".."))
+                    );
+                }
+                _ => panic!("Unknown package type for {}", app["name"]),
+            }
+        }
         if let Some(exe) = app["exe"].as_str() {
             assert!(exe.ends_with(".exe") && !exe.contains(['/', ':', '\\']));
             assert!(

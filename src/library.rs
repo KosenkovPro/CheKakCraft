@@ -31,7 +31,46 @@ pub fn root() -> ResultOf<PathBuf> {
         .join("CheKakCraft")
         .join("Library"))
 }
+pub fn destination() -> ResultOf<Option<PathBuf>> {
+    let path = root()?.with_file_name("destination.json");
+    if !path.try_exists().map_err(err)? {
+        return Ok(None);
+    }
+    let v: PathBuf = serde_json::from_slice(&fs::read(path).map_err(err)?).map_err(err)?;
+    if !v.is_absolute() {
+        return Err("Папка библиотеки не задана".into());
+    }
+    Ok(Some(v))
+}
+pub fn default_apps() -> ResultOf<PathBuf> {
+    Ok(destination()?.map(|p| p.join("Apps")).unwrap_or(root()?))
+}
+#[tauri::command]
+pub fn choose_library() -> ResultOf<bool> {
+    let Some(dir) = rfd::FileDialog::new()
+        .set_title("Библиотека CheKakCraft · Apps и Cache")
+        .pick_folder()
+    else {
+        return Ok(false);
+    };
+    for name in ["Apps", "Cache"] {
+        let path = dir.join(name);
+        fs::create_dir_all(&path).map_err(err)?;
+        tempfile::NamedTempFile::new_in(&path).map_err(err)?;
+    }
+    let dest = root()?.with_file_name("destination.json");
+    let parent = dest.parent().unwrap();
+    fs::create_dir_all(parent).map_err(err)?;
+    let mut tmp = tempfile::NamedTempFile::new_in(parent).map_err(err)?;
+    serde_json::to_writer(&mut tmp, &dir).map_err(err)?;
+    tmp.persist(dest).map_err(err)?;
+    Ok(true)
+}
 pub fn downloads() -> ResultOf<PathBuf> {
+    if let Some(dir) = destination()? {
+        return Ok(dir.join("Cache"));
+    }
+
     Ok(dirs::download_dir()
         .or_else(|| dirs::home_dir().map(|p| p.join("Downloads")))
         .ok_or("Нет папки загрузок")?
@@ -89,7 +128,7 @@ fn executable(dir: &Path, info: &Installed, entry: &App) -> ResultOf<PathBuf> {
     }
     Ok(path)
 }
-fn hash(path: &Path) -> ResultOf<String> {
+pub(super) fn hash(path: &Path) -> ResultOf<String> {
     let mut h = Sha256::new();
     std::io::copy(&mut fs::File::open(path).map_err(err)?, &mut h).map_err(err)?;
     Ok(format!("{:x}", h.finalize()))
@@ -235,7 +274,7 @@ fn unpack(file: fs::File, folder: &Path, exe: &str) -> ResultOf<PathBuf> {
     let path = found.ok_or("В архиве отсутствует ожидаемый EXE")?;
     validate(folder, path)
 }
-fn validate(folder: &Path, path: PathBuf) -> ResultOf<PathBuf> {
+pub(super) fn validate(folder: &Path, path: PathBuf) -> ResultOf<PathBuf> {
     use std::io::Read;
     let mut f = fs::File::open(folder.join(&path)).map_err(err)?;
     let mut header = [0; 64];
@@ -331,7 +370,15 @@ fn activate(dir: &Path, entry: &App, p: &Package, archive: &Path, mut s: State) 
         .prefix("release-")
         .tempdir_in(&data)
         .map_err(err)?;
-    let rel = extract(check_file(archive, p)?, staging.path(), exe, &p.file)?;
+    let verified = check_file(archive, p)?;
+    #[cfg(windows)]
+    let rel = if p.direct.is_some() {
+        windows_packages::extract(p, archive, staging.path())?
+    } else {
+        extract(verified, staging.path(), exe, &p.file)?
+    };
+    #[cfg(not(windows))]
+    let rel = extract(verified, staging.path(), exe, &p.file)?;
     if s.current.is_some()
         && running(
             &entry
@@ -422,6 +469,9 @@ fn choose(entry: &App, current: &str, release: &serde_json::Value) -> ResultOf<O
         .filter(|s| s.len() == 64 && s.bytes().all(|x| x.is_ascii_hexdigit()))
         .ok_or("Нет SHA-256")?;
     let package = Package {
+        direct: None,
+        kind: None,
+        entrypoint: None,
         file: name,
         tag: tag.into(),
         bytes: file["size"]
@@ -437,6 +487,15 @@ fn choose(entry: &App, current: &str, release: &serde_json::Value) -> ResultOf<O
 }
 async fn latest(entry: &App, current: &str) -> ResultOf<Option<Package>> {
     if let Some(base) = &entry.windows_x64 {
+        if base.direct.is_some() {
+            if base.tag == current {
+                return Ok(None);
+            }
+            return match (version(&base.tag), version(current)) {
+                (Some(new), Some(old)) => Ok((new > old).then(|| base.clone())),
+                _ => Err("Изменился формат версии. Требуется проверка".into()),
+            };
+        }
         if number(&base.tag)? > number(current)? {
             return Ok(Some(base.clone()));
         }
@@ -519,7 +578,26 @@ pub fn external() -> BTreeMap<String, String> {
 }
 pub async fn operate(id: &str, action: &str, enabled: bool) -> ResultOf<String> {
     let a = lookup(id)?;
-    operate_in(&a, action, enabled, &root()?, &downloads()?).await
+    if action == "verify" {
+        let dir = root()?.join(id);
+        let s = state(&dir)?;
+        let c = s.current.as_ref().ok_or("Не установлено")?;
+        let path = executable(&storage(&dir, &s), c, &a)?;
+        let expected = c.hash.clone();
+        return tauri::async_runtime::spawn_blocking(move || {
+            if hash(&path)? != expected {
+                return Err("Контрольная сумма изменилась".into());
+            }
+            Ok("Файл запуска проверен · SHA-256".into())
+        })
+        .await
+        .map_err(err)?;
+    }
+    let mut downloads = downloads()?;
+    if destination()?.is_some() {
+        downloads.push(id)
+    }
+    operate_in(&a, action, enabled, &root()?, &downloads).await
 }
 async fn operate_in(
     a: &App,
@@ -531,6 +609,11 @@ async fn operate_in(
     let id = a.id.as_str();
     let exe = a.exe.as_deref().ok_or("Нет правила portable")?;
     let dir = root.join(id);
+    if a.windows_x64.as_ref().and_then(|p| p.kind.as_deref()) == Some("installer")
+        && !matches!(action, "launch" | "folder")
+    {
+        return Err("Управление через системный установщик".into());
+    }
     if action == "agent_install" && !state(&dir)?.agent {
         return Err("Требуется разрешение пользователя в CheKakCraft".into());
     }
@@ -574,7 +657,13 @@ async fn operate_in(
             return Ok("Уже установлено".into());
         }
         let p = a.windows_x64.as_ref().ok_or("Нет архива")?;
+        #[cfg(not(test))]
+        if s.location.is_none() && destination()?.is_some() {
+            s.location = Some(default_apps()?.join(id))
+        }
         let file = fetch(a, p, downloads.to_path_buf(), |_| {}).await?;
+        #[cfg(windows)]
+        windows_packages::prepare(p).await?;
         activate(&dir, &a, p, Path::new(&file), s)?;
         return Ok(format!("Установлено {}", p.tag));
     }
@@ -687,7 +776,11 @@ async fn operate_in(
             if running(exe)? {
                 return Err("Ожидает закрытия".into());
             }
-            verify_terms(&a, &p.tag).await?;
+            if p.direct.is_none() {
+                verify_terms(&a, &p.tag).await?
+            }
+            #[cfg(windows)]
+            windows_packages::prepare(&p).await?;
             let cache = downloads.join(&a.id).join(&p.tag);
             let file = fetch(&a, &p, cache, |_| {}).await?;
             activate(&dir, &a, &p, Path::new(&file), s)?;
@@ -778,6 +871,9 @@ mod tests {
         z.write_all(&bytes).unwrap();
         drop(z.finish().unwrap());
         Package {
+            direct: None,
+            kind: None,
+            entrypoint: None,
             bytes: path.metadata().unwrap().len(),
             file: "test.zip".into(),
             tag: tag.into(),
@@ -952,5 +1048,141 @@ fn live_studio_cycle() {
         );
         run(&a, "rollback");
         assert_eq!(state(&dir).unwrap().current.unwrap().tag, p.tag);
+    }
+}
+
+#[test]
+#[cfg(windows)]
+#[ignore = "Explicit local deployment to CHEKAK_DEPLOY, keeping the installed apps"]
+fn deploy_windows() {
+    let base = PathBuf::from(std::env::var_os("CHEKAK_DEPLOY").expect("Specify installation root"));
+    assert!(base.is_absolute());
+    let list = std::env::var("CHEKAK_IDS").unwrap_or_default();
+    let entries =
+        std::sync::Mutex::new(catalog().apps.into_iter().filter(|a| {
+            a.exe.is_some() && (list.is_empty() || list.split(',').any(|i| i == a.id))
+        }));
+    let work = || loop {
+        let Some(a) = entries.lock().unwrap().next() else {
+            return;
+        };
+        let deploy = || -> ResultOf<String> {
+            let root = root()?;
+            let dir = root.join(&a.id);
+            let target = base.join("Apps").join(&a.id);
+            {
+                let _guard = lock(&dir)?;
+                let mut s = state(&dir)?;
+                if s.current.is_none() && s.archived.is_none() && s.location.is_none() {
+                    s.location = Some(target.clone());
+                    save(&dir, &s)?;
+                }
+                if s.location != Some(target.clone()) {
+                    return Err("Other library already configured".into());
+                }
+            }
+            tauri::async_runtime::block_on(operate_in(
+                &a,
+                "install",
+                false,
+                &root,
+                &base.join("Cache").join(&a.id),
+            ))?;
+            let cur = state(&dir)?.current.ok_or("Not installed")?;
+            let path = executable(&target, &cur, &a)?;
+            if hash(&path)? != cur.hash {
+                return Err("Hash mismatch".into());
+            }
+            Ok(path.display().to_string())
+        };
+        println!("DEPLOY {} {:?}", a.id, deploy());
+    };
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(work);
+        }
+    });
+}
+
+#[test]
+#[cfg(windows)]
+#[ignore = "Adopt verified deployment from CHEKAK_DEPLOY"]
+fn import_staged() {
+    let base = PathBuf::from(std::env::var_os("CHEKAK_DEPLOY").unwrap());
+    let dest = root().unwrap().with_file_name("destination.json");
+    if !dest.exists() {
+        fs::write(&dest, serde_json::to_string(&base).unwrap()).unwrap()
+    }
+    assert_eq!(destination().unwrap().unwrap(), base);
+    for a in catalog().apps {
+        let Some(p) = a.windows_x64.as_ref() else {
+            continue;
+        };
+        if p.direct.is_none() || a.exe.is_none() {
+            continue;
+        }
+        let adopt = || -> ResultOf<PathBuf> {
+            let root = root()?;
+            let dir = root.join(&a.id);
+            let _guard = lock(&dir)?;
+            let mut s = state(&dir)?;
+            let target = base.join("Apps").join(&a.id);
+            if let Some(cur) = s.current.as_ref() {
+                let path = executable(&storage(&dir, &s), cur, &a)?;
+                if hash(&path)? != cur.hash {
+                    return Err("Changed file".into());
+                }
+                return Ok(path);
+            }
+            if s.archived.is_some() || s.location.is_some() {
+                return Err("Other profile".into());
+            }
+            let folder = format!("release-{}", &p.sha256[..12]);
+            let folder_path = target.join(&folder);
+            let rel = match a.id.as_str() {
+                "powertoys" => PathBuf::from("LocalApp/PowerToys/PowerToys.exe"),
+                "gimp" => PathBuf::from("bin/gimp-3.2.exe"),
+                _ => windows_packages::relative(p)?,
+            };
+            validate(&folder_path, rel.clone())?;
+            let installed = Installed {
+                hash: hash(&folder_path.join(&rel))?,
+                tag: p.tag.clone(),
+                folder,
+                executable: rel,
+            };
+            let path = executable(&target, &installed, &a)?;
+            s.current = Some(installed);
+            s.location = Some(target);
+            save(&dir, &s)?;
+            Ok(path)
+        };
+        println!("IMPORT {} {:?}", a.id, adopt());
+    }
+}
+
+#[test]
+#[cfg(windows)]
+#[ignore = "Rehearse deployment with real signed catalog packages"]
+fn live_windows_profiles() {
+    let ids = std::env::var("CHEKAK_IDS")
+        .unwrap_or("windirstat,crystaldiskinfo,winscp,freerdp,smartmontools".into());
+    for id in ids.split(',') {
+        let a = lookup(id).unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let downloads = downloads().unwrap().join(id);
+        let result = tauri::async_runtime::block_on(operate_in(
+            &a,
+            "install",
+            false,
+            tmp.path(),
+            &downloads,
+        ));
+        println!("{id} {result:?}");
+        result.unwrap();
+        let dir = tmp.path().join(id);
+        let s = state(&dir).unwrap();
+        let v = s.current.as_ref().unwrap();
+        assert_eq!(hash(&executable(&dir, v, &a).unwrap()).unwrap(), v.hash)
     }
 }

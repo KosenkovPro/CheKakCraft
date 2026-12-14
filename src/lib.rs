@@ -25,6 +25,12 @@ struct App {
 }
 #[derive(Clone, serde::Serialize, Deserialize)]
 struct Package {
+    #[serde(default, rename = "url", skip_serializing_if = "Option::is_none")]
+    direct: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    entrypoint: Option<String>,
     tag: String,
     file: String,
     bytes: u64,
@@ -75,6 +81,68 @@ fn visit(app: tauri::AppHandle, id: String, kind: String) -> Result<(), String> 
     open::that(target).map_err(|e| e.to_string())
 }
 fn url(repo: &str, p: &Package) -> Result<String, String> {
+    if let Some(raw) = &p.direct {
+        let u = reqwest::Url::parse(raw).map_err(|e| e.to_string())?;
+        if u.scheme() != "https"
+            || !u.username().is_empty()
+            || u.password().is_some()
+            || u.port().is_some()
+            || !matches!(
+                u.host_str(),
+                Some(
+                    "github.com"
+                        | "raw.githubusercontent.com"
+                        | "sourceforge.net"
+                        | "download.blender.org"
+                        | "td.telegram.org"
+                        | "www.betterbird.eu"
+                        | "download.calibre-ebook.com"
+                        | "storage.googleapis.com"
+                        | "download.todesktop.com"
+                        | "download.documentfoundation.org"
+                        | "www.farmanager.com"
+                        | "cdn.files.community"
+                        | "download-installer.cdn.mozilla.net"
+                        | "download.gimp.org"
+                        | "gnupg.org"
+                        | "media.inkscape.org"
+                        | "download.kde.org"
+                        | "files.gpg4win.org"
+                        | "dl.librewolf.net"
+                        | "downloads.mixxx.org"
+                        | "cdn.kde.org"
+                        | "files.openscad.org"
+                        | "qemu.weilnetz.de"
+                        | "www.shutterencoder.com"
+                        | "www.sumatrapdfreader.org"
+                        | "archive.torproject.org"
+                        | "download.virtualbox.org"
+                        | "download.videolan.org"
+                        | "ci.freerdp.com"
+                        | "cdimage.ubuntu.com"
+                        | "download-origin.cdn.mozilla.net"
+                )
+            )
+            || p.bytes == 0
+            || p.sha256.len() != 64
+            || !p.sha256.bytes().all(|c| c.is_ascii_hexdigit())
+            || p.file.is_empty()
+            || p.file.contains("..")
+            || !p
+                .file
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-+ ()".contains(&b))
+            || p.tag.is_empty()
+            || p.tag.contains("..")
+            || !p
+                .tag
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-+".contains(&b))
+        {
+            return Err("Пакет вне списка доверенных источников".into());
+        }
+        return Ok(raw.clone());
+    }
     if repo.split('/').count() != 2
         || [repo, &p.file, &p.tag].iter().any(|s| {
             s.contains("..")
@@ -121,6 +189,11 @@ async fn download(app: tauri::AppHandle, id: String) -> Result<String, String> {
 async fn transfer(id: &str, dir: PathBuf, progress: impl Fn(u64)) -> Result<String, String> {
     let entry = lookup(id)?;
     let p = entry.windows_x64.as_ref().ok_or("Нет пакета")?;
+    let dir = if library::destination()?.is_some() {
+        dir.join(id)
+    } else {
+        dir
+    };
     fetch(&entry, p, dir, progress).await
 }
 mod queue;
@@ -205,14 +278,32 @@ async fn ollama_models() -> Result<Vec<Model>, String> {
         .map_err(|_| "Не удалось прочитать список Ollama".into())
 }
 mod library;
+#[cfg(windows)]
+mod subsystem;
+#[cfg(windows)]
+mod windows_packages;
+fn subsystem_inventory() -> serde_json::Value {
+    #[cfg(windows)]
+    {
+        subsystem::receipts()
+    }
+    #[cfg(not(windows))]
+    {
+        serde_json::json!({})
+    }
+}
 #[tauri::command]
 async fn inventory() -> Result<serde_json::Value, String> {
     Ok(
-        serde_json::json!({"local":library::states()?,"external":library::external(),"root":library::root()?}),
+        serde_json::json!({"subsystem":subsystem_inventory(),"local":library::states()?,"external":library::external(),"root":library::default_apps()?,"cache":library::downloads()?}),
     )
 }
 #[tauri::command]
 async fn manage(id: String, action: String, enabled: bool) -> Result<String, String> {
+    #[cfg(windows)]
+    if matches!(id.as_str(), "ardour" | "remmina") {
+        return subsystem::manage(&id, &action).await;
+    }
     library::operate(&id, &action, enabled).await
 }
 pub fn run() {
@@ -233,6 +324,7 @@ pub fn run() {
             queue::parallelism,
             control_job,
             inventory,
+            library::choose_library,
             manage,
             visit,
             download,
@@ -279,7 +371,9 @@ mod tests {
                 assert!(url(&a.github, &p).is_ok());
                 assert_eq!(p.sha256.len(), 64);
                 assert!(p.bytes > 0);
-                assert!(!cfg!(windows) || !p.file.contains("arm64"));
+                assert!(
+                    !cfg!(windows) || !p.file.contains("arm64") || p.file.contains("x64_arm64")
+                );
             } else {
                 assert!(a.official.unwrap().starts_with("https://"));
             }

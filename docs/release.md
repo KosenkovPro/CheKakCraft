@@ -1,6 +1,15 @@
-## CheKakCraft 1.0.0
+## CheKakCraft 1.1.0
 
 Find open-source alternatives, build a toolkit for one of 20 professions, and manage portable versions. The signed catalog includes 112 projects. The desktop interface is in Russian.
+
+### Windows installation in 1.1.0
+
+- Choose a library folder for new installs. Existing applications stay in place.
+- Install 106 applications into the managed library. Additional extraction tools are downloaded on demand and verified by SHA-256.
+- Use the publisher's installer for GIMP, PowerToys, Files and VirtualBox. Windows controls MSIX placement.
+- Install Ardour and Remmina in a dedicated Ubuntu environment with WSL 2 and WSLg enabled.
+
+From 1.0.0, check for updates in the launcher and choose “Обновить сейчас”. Complete the setup wizard using your existing installation directory.
 
 | Platform | Download |
 | --- | --- |

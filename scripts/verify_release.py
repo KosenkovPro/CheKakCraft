@@ -29,7 +29,7 @@ def check_asset(pair):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tag", nargs="?", default="v1.0.0")
+    parser.add_argument("tag", nargs="?", default="v1.1.0")
     tag = parser.parse_args().tag
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         parser.error("Expected a stable version tag")

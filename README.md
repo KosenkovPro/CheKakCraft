@@ -12,9 +12,9 @@ Our goal is to make professional software accessible to everyone, regardless of 
 >
 > Rest in peace, legend — Radik Nizamutdinov.
 
-## Desktop 1.0.0
+## Desktop 1.1.0
 
-[Download 1.0.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.0.0) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
+[Download 1.1.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.1.0) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
 
 Find alternatives by product name or task. Select a role and experience level to build a toolkit. The interface is currently in Russian.
 
@@ -24,7 +24,7 @@ Find alternatives by product name or task. Select a role and experience level to
 | --- | --- | --- |
 | ![Light theme](docs/screenshots/light.png) | ![Designer toolkit](docs/screenshots/professions.png) | ![WordCraft details](docs/screenshots/application.png) |
 
-The signed catalog includes 112 entries. Windows x64 has 47 portable packages and 19 apps with optional system installers. Linux x64 has 29 direct packages. Both Intel and Apple Silicon Macs have 16 downloads each, including three portable command-line tools. Other entries link to project sites. Package availability does not guarantee compatibility with every OS version.
+The signed catalog includes 112 entries. On Windows x64, 106 entries support managed installation. GIMP, Files, PowerToys and VirtualBox use system installers. Ardour and Remmina require WSL 2 with WSLg and run in a dedicated Ubuntu distribution. Linux x64 has 29 direct packages. Both Intel and Apple Silicon Macs have 16 downloads each, including three portable command-line tools. Other entries link to project sites. Package availability does not guarantee compatibility with every OS version.
 
 You can pause or cancel transfers and resume interrupted catalog downloads. Portable apps support launching, version pinning, rollback and opt-in updates while the launcher is open. Windows registry matches are read-only. Running system installers always requires confirmation.
 
@@ -42,7 +42,7 @@ Build with Rust MSVC, Visual Studio C++ Build Tools, and WebView2 using `cargo b
 | macOS Intel | x64.dmg |
 | macOS Apple Silicon | aarch64.dmg |
 
-Check your download against SHA256SUMS in the release. Run `python scripts/verify_release.py v1.0.0` with Python 3.11+ to download and verify all seven packages. The catalog signature authenticates the catalog only. The installers lack commercial code signing and Apple notarization. Your system may block installation.
+Check your download against SHA256SUMS in the release. Run `python scripts/verify_release.py v1.1.0` with Python 3.11+ to download and verify all seven packages. The catalog signature authenticates the catalog only. The installers lack commercial code signing and Apple notarization. Your system may block installation.
 
 ## Local MCP server
 

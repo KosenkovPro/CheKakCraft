@@ -47,6 +47,28 @@ pub fn native(mut data: Value) -> Value {
         _ => "unsupported",
     };
     data["target"] = json!(key);
+    if key == "windows_x64" {
+        for a in data["apps"].as_array_mut().unwrap() {
+            if a["windows_v11"].is_object() {
+                let pkg = a["windows_v11"].clone();
+                a["windows_x64"] = pkg.clone();
+                a["sourceOnly"] = json!(false);
+                if a["windowsNote"].is_string() {
+                    a["note"] = a["windowsNote"].clone()
+                }
+                if pkg["kind"] == "wsl" {
+                    a["installers"] = json!([]);
+                    continue;
+                }
+                if let Some(entry) = pkg["entrypoint"].as_str() {
+                    a["exe"] = json!(entry.rsplit('/').next().unwrap());
+                } else {
+                    a["exe"] = pkg["localExe"].clone();
+                    a["installers"] = json!([pkg])
+                }
+            }
+        }
+    }
     if key != "windows_x64" {
         for a in data["apps"].as_array_mut().unwrap() {
             a["exe"] = a[key]["exe"].clone();
@@ -115,7 +137,10 @@ pub async fn installer(id: String, index: usize) -> R<()> {
     }
     let a = lookup(&id)?;
     let p = a.installers.get(index).ok_or("Нет пакета")?;
-    if !(cfg!(windows) && (p.file.ends_with(".exe") || p.file.ends_with(".msi"))
+    if !(cfg!(windows)
+        && (p.file.ends_with(".exe")
+            || p.file.ends_with(".msi")
+            || p.file.ends_with(".msixbundle"))
         || cfg!(target_os = "macos") && p.file.ends_with(".dmg"))
     {
         return Err("Неверный тип".into());
@@ -137,7 +162,9 @@ fn installer_lock() -> R<fs::File> {
 }
 async fn verify_and_open(a: &App, p: &Package) -> R<()> {
     let mut dir = library::downloads()?;
-    if !p.file.ends_with(".dmg") {
+    if p.direct.is_some() {
+        dir = dir.join(&a.id)
+    } else if !p.file.ends_with(".dmg") {
         dir = dir.join(&a.id).join(&p.tag)
     }
     let path = fetch(a, p, dir, |_| {}).await?;
@@ -182,6 +209,9 @@ pub async fn launcher_update(app: tauri::AppHandle, install: bool) -> R<Option<S
         .find(|f| f["name"].as_str().is_some_and(|s| s.ends_with(ext)))
         .ok_or("Нет сборки для ОС")?;
     let p = Package {
+        direct: None,
+        kind: None,
+        entrypoint: None,
         file: file["name"].as_str().unwrap().into(),
         tag: tag.into(),
         bytes: file["size"].as_u64().ok_or("Нет размера")?,

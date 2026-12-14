@@ -24,7 +24,7 @@ fn tools() -> Vec<Value> {
     }).collect()
 }
 fn summary(a: &Value) -> Value {
-    json!({"id":a["id"],"name":a["name"],"task":a["description"],"license":a["license"],"bytes":a["windows_x64"]["bytes"],"portable":a["exe"].is_string()})
+    json!({"id":a["id"],"name":a["name"],"task":a["description"],"license":a["license"],"bytes":a["windows_x64"]["bytes"],"portable":a["exe"].is_string()&&a["windows_x64"]["kind"]!="installer","method":a["windows_x64"]["kind"],"platformNote":a["windowsNote"]})
 }
 async fn call(name: &str, args: &Value) -> Result<Value, String> {
     let tool = tools()
@@ -111,7 +111,9 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
                 .into_iter()
                 .filter_map(|(id, s)| s.current.map(|v| json!({"id":id,"version":v.tag})))
                 .collect();
-            Ok(json!({"managed":managed,"external":library::external()}))
+            Ok(
+                json!({"managed":managed,"subsystem":crate::subsystem_inventory(),"external":library::external()}),
+            )
         }
         _ => {
             let id = param("id")?;

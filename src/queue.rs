@@ -81,7 +81,13 @@ pub fn control(id: &str, action: &str) -> R<()> {
         }
         if action == "cancel" {
             if let Some(p) = lookup(id)?.windows_x64.filter(|p| job["sha"] == p.sha256) {
-                let part = library::downloads()?.join(format!("{}.part", p.sha256));
+                let dir = library::downloads()?;
+                let dir = if library::destination()?.is_some() {
+                    dir.join(id)
+                } else {
+                    dir
+                };
+                let part = dir.join(format!("{}.part", p.sha256));
                 if part.exists() {
                     fs::remove_file(part).map_err(err)?
                 }
@@ -97,6 +103,7 @@ pub fn control(id: &str, action: &str) -> R<()> {
     Ok(())
 }
 pub async fn fetch(entry: &App, p: &Package, dir: PathBuf, progress: impl Fn(u64)) -> R<String> {
+    let source = url(&entry.github, p)?;
     let base = root()?;
     fs::create_dir_all(&base).map_err(err)?;
     let path = base.join(format!("{}.json", entry.id));
@@ -175,7 +182,7 @@ pub async fn fetch(entry: &App, p: &Package, dir: PathBuf, progress: impl Fn(u64
                     .read_timeout(Duration::from_secs(60))
                     .build()
                     .map_err(err)?
-                    .get(url(&entry.github, p)?);
+                    .get(&source);
                 if total > 0 {
                     request = request.header("Range", format!("bytes={total}-"))
                 }

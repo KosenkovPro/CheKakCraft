@@ -1,0 +1,26 @@
+{
+  "7z": {
+    "file": "7z2606-x64.exe",
+    "bytes": 1659704,
+    "tag": "26.06",
+    "sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+    "kind": "exe"
+  },
+  "7zr": {
+    "file": "7zr.exe",
+    "bytes": 600064,
+    "tag": "26.06",
+    "sha256": "e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc",
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
+    "kind": "portable"
+  },
+  "innounp": {
+    "file": "innounp-270.zip",
+    "bytes": 627877,
+    "tag": "2.70.1",
+    "sha256": "d5514cac741f12ca94f642eacd30d514d820dce016e4d016325413df472c34ea",
+    "url": "https://raw.githubusercontent.com/jrathlev/InnoUnpacker-Windows-GUI/07ee3b1a05a26fa27a0efe110fe78dfa72c06c71/innounp-2/bin/innounp-270.zip",
+    "kind": "zip"
+  }
+}

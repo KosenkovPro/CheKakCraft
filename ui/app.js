@@ -28,6 +28,7 @@ function github(a){
 }
 function action(a,inside=false){
   if(!inside&&installed(a.id)&&!dlg.open&&section!==transfers&&section!==shelf&&section!==updates)return manageBtn(a.id,"launch","Запустить","down push")
+  if(a.windows_x64?.kind==='wsl')return inside?'':`<button class="outline push">WSLg</button>`
   const job=tasks.get(a.id)
   const task=job?.file&&job.file!==a.windows_x64?.file?null:job
   if(!a.windows_x64)return `<a data-cmd="official" data-id="${a.id}" href="${a.official}" target="_blank" rel="noopener">${a.sourceOnly?'Исходники':a.platform==='linux'?'Для Linux':'Сайт проекта'} ↗</a>`
@@ -99,7 +100,7 @@ function modal(title,body){
 function detail(a){
   const p=a.windows_x64
   modal(a.name,`<p>${a.description} · ${terms(a)}</p>${github(a)}${a.note?'<p>'+a.note+'</p>':''}
-    <p>${p?platformName+' · '+p.tag+' · '+mib(p.bytes)+'<br>'+p.file+'<br><small>SHA-256 · '+p.sha256+'</small>':a.sourceOnly?'Только исходный код':a.platform==='linux'?'Только Linux':'Официальный источник проекта'}</p>
+    <p>${p?(p.kind==='wsl'?'Образ Ubuntu для WSLg':platformName)+' · '+p.tag+' · '+mib(p.bytes)+'<br>'+p.file+'<br><small>SHA-256 · '+p.sha256+'</small>':a.sourceOnly?'Только исходный код':a.platform==='linux'?'Только Linux':'Официальный источник проекта'}</p>
     <div class="row"><button class="outline" data-cmd="save" data-id="${a.id}">${saved.has(a.id)?'Убрать из избранного':'В избранное'}</button>${action(a,true)}</div>${controls(a)}<div class="row">${installerButtons(a)}</div>${screenFor(a)}${compare(a)}`)
 }
 let profiles=[],platformName='Windows x64',platformKey='windows_x64',catalogRevision=0
@@ -108,10 +109,21 @@ function pack(index=0,level=3){
   const choices=profiles.map((p,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+p.name+'</option>').join('')
   const levels=['Junior','Middle','Senior'].map((l,i)=>'<option value="'+(i+1)+'" '+(level===i+1?'selected':'')+'>'+l+'</option>').join('')
   modal('Набор по профессии','<div class="row"><select id="role">'+choices+'</select><select id="level">'+levels+'</select></div>'+
-  profile.ids.slice(0,level).map(appById).map(a=>'<p><label><input type="checkbox" '+(a.windows_x64?'checked':'disabled')+' value="'+a.id+'"> <b>'+a.name+'</b> · '+a.description+' · '+(a.windows_x64?mib(a.windows_x64.bytes):'Сайт проекта')+'</label></p>'+github(a)).join('')+'<p id="total"></p><button class="primary" data-cmd="batch">Скачать выбранные</button>')
-  const update=()=>{$('#total').textContent='Всего '+mib(selected().reduce((s,a)=>s+a.windows_x64.bytes,0));dlg.querySelector('[data-cmd=batch]').disabled=!selected().length}
+  profile.ids.slice(0,level).map(appById).map(a=>'<p><label><input type="checkbox" '+(a.windows_x64&&a.windows_x64.kind!=='wsl'?'checked':'disabled')+' value="'+a.id+'"> <b>'+a.name+'</b> · '+a.description+' · '+(a.windows_x64?mib(a.windows_x64.bytes):'Сайт проекта')+'</label></p>'+github(a)).join('')+'<p id="total"></p><div class="row"><button class="outline" data-cmd="batch">Скачать выбранные</button><button class="primary" data-cmd="install-set">Установить набор</button></div>')
+  const update=()=>{$('#total').textContent='Всего '+mib(selected().reduce((s,a)=>s+a.windows_x64.bytes,0));dlg.querySelector('[data-cmd=batch]').disabled=!selected().length;dlg.querySelector('[data-cmd=install-set]').disabled=!selected().some(canInstall)}
   dlg.onchange=e=>e.target.matches('select')?pack(+$('#role').value,+$('#level').value):update()
   update()
+}
+const canInstall=a=>a.exe&&!installed(a.id)&&!inventory.local[a.id]?.archived&&a.windows_x64?.kind!=='installer'
+async function installSet(){
+ const items=selected().filter(canInstall)
+ if(!items.length||!confirm('Установить без запуска в библиотеку следующие программы?\n'+items.map(a=>a.name+' · '+a.windows_x64.tag).join('\n')))return
+ dlg.close();openSection(transfers)
+ await Promise.all(items.map(a=>operate(a.id,'install',true)))
+ await refreshInventory(false)
+ if(section===transfers)openSection(shelf)
+ const errors=items.filter(a=>!installed(a.id))
+ if(errors.length)alert(errors.map(a=>a.name+' · '+reports.get(a.id)).join('\n'))
 }
 function screenFor(a){
  const key=({'notepad-plus-plus':'notepad',soundcraft:'soundcraft',anicraft:'anicraft'})[a.id]
@@ -122,6 +134,7 @@ function compare(a){
  return '<h3>Сравнить в категории «'+a.category+'»</h3>'+[a,...candidates.slice(0,2)].map(x=>'<button class="compare" data-detail="'+x.id+'"><img class="app" src="fallback/'+x.icon+'.svg" alt=""><span><b>'+x.name+'</b><br>'+x.description+'</span><small class="push">'+x.license+'<br>'+(x.windows_x64?mib(x.windows_x64.bytes):'На сайте')+'</small></button>').join('')
 }
 function installerButtons(a){
+ if(a.windows_x64?.kind==='wsl')return ''
  return (a.installers||[]).map((p,i)=>'<button class="outline" data-installer="'+i+'" data-id="'+a.id+'">Установщик '+p.file.split('.').pop().toUpperCase()+' · '+mib(p.bytes)+'</button>').join('')
 }
 const pending=new Set()
@@ -204,7 +217,7 @@ document.addEventListener('click',async e=>{
  if(el.hasAttribute('data-version'))return checkLauncher(true)
  if(installer!=null){
  const a=appById(id)
- if(!confirm('Скачать и запустить системный установщик '+a.installers[installer].file+'?'))return
+ if(!confirm('Скачать, проверить и открыть системный установщик '+a.installers[installer].file+'?'))return
  dlg.close();openSection(transfers)
  await api.core.invoke('installer',{id,index:+installer});return
  }
@@ -236,6 +249,7 @@ document.addEventListener('click',e=>{
   if(page)return openSection(page)
   if(key)return detail(appById(key))
   if(cmd==='pack')return pack()
+  if(cmd==='install-set')return installSet()
   if(cmd==='batch'){const items=selected();dlg.close();if(items.length)enqueue(items);return}
   if(cmd==='refresh-models')return refreshModels()
   if(['github','store','official','folder','models','license','secondLicense','source'].includes(cmd)){
@@ -260,7 +274,18 @@ async function init(){
   const theme=()=>document.body.classList.toggle('light',media.matches)
   theme();media.addEventListener('change',theme)
   profiles=await (await fetch('profiles.json')).json()
-  applyCatalog((api&&await api.core.invoke('snapshot'))||await (await fetch('catalog.json')).json())
+  const data=(api&&await api.core.invoke('snapshot'))||await (await fetch('catalog.json')).json()
+  if(!data.target){
+   for(const a of data.apps){
+    const p=a.windows_v11
+    if(!p)continue
+    a.windows_x64=p
+    a.exe=p.entrypoint?.split('/').pop()||p.localExe
+    if(a.windowsNote)a.note=a.windowsNote
+    a.installers=p.kind==='installer'?[p]:[]
+   }
+  }
+  applyCatalog(data)
   render()
   if(api){limit=await api.core.invoke("parallelism",{limit:null}).catch(()=>4)||4;monitor();pollJobs(true);setInterval(()=>pollJobs(),800);synchronize();checkLauncher();setInterval(()=>{synchronize();checkLauncher()},6*3600000)}
 }
