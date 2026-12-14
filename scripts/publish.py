@@ -16,7 +16,9 @@ def main():
     suffixes = ["-setup.exe", ".msi", ".deb", ".AppImage", ".pkg.tar.zst", "x64.dmg", "aarch64.dmg"]
     selected = []
     for suffix in suffixes:
-        candidates = [p for p in files if p.name.endswith(suffix) and p.stat().st_size > 0]
+        candidates = [p for p in files if p.name.endswith(suffix)
+                      and p.name.lower().startswith(("chekakcraft_" + tag[1:] + "_", "chekakcraft-" + tag[1:] + "-"))
+                      and p.stat().st_size > 0]
         if len(candidates) != 1:
             print(f"::error::Expected one {suffix} in {names}", flush=True)
             raise ValueError(suffix)

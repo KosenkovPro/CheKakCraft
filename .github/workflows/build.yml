@@ -54,7 +54,7 @@ jobs:
           mkdir dist
           cd target/$TARGET/release
           test -f chekakcraft-mcp || test -f chekakcraft-mcp.exe
-          find bundle -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' \) -exec cp '{}' ../../../dist/ \;
+          find bundle -type f -iname 'chekakcraft*' \( -name '*.deb' -o -name '*.AppImage' -o -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' \) -exec cp '{}' ../../../dist/ \;
           cd ../../..
           test -n "$(ls dist)"
       - if: runner.os == 'Linux'
