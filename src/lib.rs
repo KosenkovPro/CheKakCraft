@@ -56,6 +56,14 @@ fn visit(app: tauri::AppHandle, id: String, kind: String) -> Result<(), String> 
         }
         "store" => "https://chekak.store/".into(),
         "github" => format!("https://github.com/{}", lookup(&id)?.github),
+        "secondLicense" => store::snapshot()["apps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["id"] == id)
+            .and_then(|a| a["secondLicense"].as_str())
+            .ok_or("Нет ссылки")?
+            .into(),
         "license" => lookup(&id)?.license_url,
         "source" => lookup(&id)?.source.ok_or("Нет ссылки")?,
         "official" => lookup(&id)?.official.ok_or("Нет ссылки")?,
@@ -222,6 +230,7 @@ pub fn run() {
             store::launcher_update,
             store::hide_to_tray,
             jobs,
+            queue::parallelism,
             control_job,
             inventory,
             manage,

@@ -95,6 +95,16 @@ fn hash(path: &Path) -> ResultOf<String> {
     Ok(format!("{:x}", h.finalize()))
 }
 fn extract(file: fs::File, folder: &Path, exe: &str, name: &str) -> ResultOf<PathBuf> {
+    #[cfg(target_os = "linux")]
+    if name.ends_with(".AppImage") {
+        if exe.contains(['/', ':', '\\']) || !exe.ends_with(".AppImage") {
+            return Err("Путь AppImage".into());
+        }
+        let mut dest = fs::File::create_new(folder.join(exe)).map_err(err)?;
+        std::io::copy(&mut &file, &mut dest).map_err(err)?;
+        dest.sync_all().map_err(err)?;
+        return validate(folder, exe.into());
+    }
     if name.ends_with(".zip") {
         return unpack(file, folder, exe);
     }
@@ -904,4 +914,43 @@ fn live_unix() {
     assert!(run(&a, "probe").contains(&next.tag));
     run(&a, "rollback");
     assert!(run(&a, "probe").contains(&prev.tag));
+}
+
+#[test]
+#[cfg(windows)]
+#[ignore]
+fn live_studio_cycle() {
+    let old: BTreeMap<String, Package> =
+        serde_json::from_str(include_str!("../tests/studio.json")).unwrap();
+    for (id, p) in old {
+        let mut a = lookup(&id).unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let run = |app: &App, op: &str| {
+            println!(
+                "{id} {op} {}",
+                tauri::async_runtime::block_on(operate_in(
+                    app,
+                    op,
+                    true,
+                    tmp.path(),
+                    &PathBuf::from("target/live")
+                ))
+                .unwrap()
+            )
+        };
+        let next = a.windows_x64.replace(p.clone()).unwrap();
+        run(&a, "install");
+        a.windows_x64 = Some(next.clone());
+        run(&a, "auto");
+        run(&a, "scheduled");
+        let dir = tmp.path().join(&a.id);
+        let current = state(&dir).unwrap().current.unwrap();
+        assert_eq!(current.tag, next.tag);
+        assert_eq!(
+            hash(&executable(&dir, &current, &a).unwrap()).unwrap(),
+            current.hash
+        );
+        run(&a, "rollback");
+        assert_eq!(state(&dir).unwrap().current.unwrap().tag, p.tag);
+    }
 }

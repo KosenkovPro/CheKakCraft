@@ -12,7 +12,7 @@ Our goal is to make professional software accessible to everyone, regardless of 
 >
 > Rest in peace, legend — Radik Nizamutdinov.
 
-## Desktop preview
+## Desktop 1.0.0
 
 [Download releases](https://github.com/KosenkovPro/CheKakCraft/releases) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
 
@@ -24,7 +24,7 @@ Find alternatives by product name or task. Select a role and experience level to
 | --- | --- | --- |
 | ![Light theme](docs/screenshots/light.png) | ![Designer toolkit](docs/screenshots/professions.png) | ![WordCraft details](docs/screenshots/application.png) |
 
-The signed catalog includes 112 entries. Windows x64 has 47 portable packages and 19 apps with optional system installers. Linux x64 has 19 direct packages. Both Intel and Apple Silicon Macs have three command-line packages each. Other entries link to project sites. Package availability does not guarantee compatibility with every OS version.
+The signed catalog includes 112 entries. Windows x64 has 47 portable packages and 19 apps with optional system installers. Linux x64 has 29 direct packages. Both Intel and Apple Silicon Macs have 16 downloads each, including three portable command-line tools. Other entries link to project sites. Package availability does not guarantee compatibility with every OS version.
 
 You can pause or cancel transfers and resume interrupted catalog downloads. Portable apps support launching, version pinning, rollback and opt-in updates while the launcher is open. Windows registry matches are read-only. Running system installers always requires confirmation.
 

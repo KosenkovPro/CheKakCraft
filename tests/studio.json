@@ -1,0 +1,14 @@
+{
+  "anicraft": {
+    "tag": "v0.2.0",
+    "file": "anicraft-0.2.0-windows-x64-portable.zip",
+    "bytes": 15609713,
+    "sha256": "604301a2937edf2980fe7801485ac10581005f62af011b3449af28261de9408d"
+  },
+  "soundcraft": {
+    "tag": "v0.20.0",
+    "file": "soundcraft-0.20.0-windows-x64-portable.zip",
+    "bytes": 19084524,
+    "sha256": "db540d0c0ab74006ea48d86e8f8d5b70ea8777c31a42c3799cd0674b96a13d23"
+  }
+}

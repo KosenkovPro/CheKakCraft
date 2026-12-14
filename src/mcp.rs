@@ -5,12 +5,13 @@ use std::io::{BufRead, Write};
 fn tools() -> Vec<Value> {
     [
         ("list_downloads","Статус общей очереди загрузок",""),
- ("list_professions","Профессии и наборы",""),
- ("search_apps","Поиск программы по задаче, названию или альтернативе","query"),
+        ("list_professions","Профессии и наборы",""),
+        ("search_apps","Поиск программы по задаче, названию или альтернативе","query"),
         ("get_app","Сведения о приложении, лицензии и пакете для текущей ОС","id"),
         ("plan_profession","Подбор инструментов для профессии, по умолчанию Senior","profession"),
         ("list_installed","Версии программ библиотеки и найденных в Windows",""),
         ("check_updates","Проверить обновления portable-программы без установки","id"),
+        ("queue_download","Добавить файл в очередь и вернуть управление. Сохраняйте соединение до завершения.","id"),
         ("download_app","Скачать проверяемый архив из каталога в папку загрузок","id"),
         ("install_app","Установить portable без запуска, только если пользователь заранее разрешил это в интерфейсе","id"),
     ].into_iter().map(|(name,description,param)|{
@@ -120,6 +121,19 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
                 .ok_or("Нет такого приложения")?;
             match name {
                 "get_app" => Ok(a.clone()),
+                "queue_download" => {
+                    if a["windows_x64"].is_null() {
+                        return Err("Нет сборки".into());
+                    }
+                    let dir = library::downloads()?;
+                    let key = id.to_owned();
+                    tauri::async_runtime::spawn(async move {
+                        if let Err(e) = transfer(&key, dir, |_| {}).await {
+                            eprintln!("{}: {}", key, e)
+                        }
+                    });
+                    Ok(json!({"requested":id}))
+                }
                 "download_app" => {
                     Ok(json!({"file":transfer(id,library::downloads()?,|_|{}).await?}))
                 }

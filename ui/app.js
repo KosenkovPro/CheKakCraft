@@ -4,11 +4,11 @@ const escapeText = text => String(text).replaceAll('&','&amp;').replaceAll('<','
 const mib = n => (n/1048576).toFixed(1)+' МБ'
 const search = $('input'), license = $('#license'), result = $('#results'), dlg = $('dialog')
 const home='Главная', catalog='Каталог', favorites='Избранное', transfers='Загрузки'
-let apps=[], section=home, active=0, timer
+let apps=[], section=home, timer
 const saved = new Set(JSON.parse(localStorage.getItem('saved')||'[]'))
 const tasks = new Map()
 const appById = id => apps.find(a=>a.id===id)
-const video = ['filmcraft','effectcraft','soundcraft']
+
 const featured = ['filmcraft','photocraft','vectorcraft','wordcraft']
 const basics = ['obs-studio','tdesktop','keepassxc','flameshot','throne','myxterm']
 const api = window.__TAURI__
@@ -28,11 +28,13 @@ function github(a){
 }
 function action(a,inside=false){
   if(!inside&&installed(a.id)&&!dlg.open&&section!==transfers&&section!==shelf&&section!==updates)return manageBtn(a.id,"launch","Запустить","down push")
-  const task=tasks.get(a.id)?.file&&tasks.get(a.id).file!==a.windows_x64?.file?null:tasks.get(a.id)
+  const job=tasks.get(a.id)
+  const task=job?.file&&job.file!==a.windows_x64?.file?null:job
   if(!a.windows_x64)return `<a data-cmd="official" data-id="${a.id}" href="${a.official}" target="_blank" rel="noopener">${a.sourceOnly?'Исходники':a.platform==='linux'?'Для Linux':'Сайт проекта'} ↗</a>`
-  return `<button class="down push" data-id="${a.id}" data-cmd="${task&&!task.error?'tasks':'get'}">${icon('down')}${task?(task.error?'Повторить':task.done?'Скачано':'В очереди'):'Скачать'}</button>`
+  return `<button class="down push" data-id="${a.id}" data-cmd="${task&&!task.error&&!task.done?'tasks':'get'}">${icon('down')}${task?(task.error?'Повторить':task.done?'Проверить файл':'В очереди'):'Скачать'}</button>`
 }
 function terms(a){
+  if(a.secondLicense)return '<a data-cmd="license" data-id="'+a.id+'" href="'+a.licenseUrl+'">MIT ↗</a> / <a data-cmd="secondLicense" data-id="'+a.id+'" href="'+a.secondLicense+'">MPL-2.0 ↗</a>'
   return `<a data-id="${a.id}" data-cmd="license" href="${a.licenseUrl}" target="_blank" rel="noopener" title="Открыть условия лицензии">${a.license} ↗</a>`
 }
 function card(a){
@@ -63,7 +65,7 @@ function render(){
   license.hidden=section===transfers&&!q
   $('h1').textContent=q?'Результаты поиска':section
   if([shelf,updates].includes(section)){libraryPage(q);status();return}
-  if(!filtering&&section===transfers){status();return}
+  if(!filtering&&section===transfers){result.innerHTML=queueSettings();status();return}
   if(section===aiPage&&!q){
     result.innerHTML=modelPanel()+heading('Приложения для ИИ')+grid(apps.filter(a=>a.category===aiPage&&(!license.value||a.license===license.value)))
     refreshModels()
@@ -132,7 +134,15 @@ function queueButtons(t){
  if(t.done||t.error)return ''
  return ['cancel',t.state==='paused'?'resume':'pause'].reverse().map(key=>'<button class="outline" data-control="'+key+'" data-id="'+t.app.id+'">'+({pause:'Пауза',resume:'Продолжить',cancel:'Отмена'})[key]+'</button>').join('')
 }
-let polling=false
+let polling=false,limit=4
+function queueSettings(){
+ return '<div class="row"><label for="parallel">Одновременных загрузок</label><select id="parallel">'+Array.from({length:16},(_,i)=>'<option '+(i+1===limit?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div><div id="transfers"></div>'
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id==='parallel'){
+ try{limit=await api.core.invoke('parallelism',{limit:+e.target.value})}catch(err){alert(String(err))}
+ }
+})
 async function pollJobs(recover=false){
  if(polling)return
  polling=true
@@ -144,16 +154,17 @@ async function pollJobs(recover=false){
    if(!app)continue
    const old=tasks.get(job.id), now=performance.now()
    const busy=job.active&&job.state==='running'
-   const speed=busy&&old?.time?Math.max(0,job.bytes-old.bytes)*1000/Math.max(1,now-old.time):0
+   const instant=busy&&old?.time?Math.max(0,job.bytes-old.bytes)*1000/Math.max(1,now-old.time):0
+   const speed=busy&&old?.speed?old.speed*.55+instant*.45:instant
    const retryable=app.windows_x64?.sha256===job.sha
    const interrupted=!job.active&&['running','queued','paused'].includes(job.state)
    if(interrupted&&recover&&job.state!=='paused'&&retryable)startDownload(job.id)
-   tasks.set(job.id,{app,bytes:job.bytes,total:job.total,state:job.state,busy,speed,time:now,file:job.file,
+   tasks.set(job.id,{app,bytes:job.bytes,total:job.total,state:interrupted?'paused':job.state,busy,speed,time:now,file:job.file,
     done:job.state==='done'?'SHA-256 проверен · '+job.path:'',
     error:job.error||(job.state==='cancelled'?'Отменено':interrupted&&!retryable?'Повторите операцию из карточки':'')})
   }
   if(list.length)status()
- }finally{polling=false}
+ }catch(e){if(section===transfers)$('#transfers').textContent=String(e)}finally{polling=false}
 }
 function enqueue(items){
  for(const app of items){tasks.set(app.id,{app,bytes:0,speed:0,total:app.windows_x64.bytes});startDownload(app.id)}
@@ -213,9 +224,9 @@ function status(){
   $('footer').innerHTML=`<button data-cmd="tasks">${icon('down')} Загрузки · ${list.length}</button>`+
     (total?`<progress value="${bytes}" max="${total}"></progress><small>${mib(bytes)} / ${mib(total)}</small><b class="accent">${mib(speed)}/с</b>`:'<small>Очередь пуста</small>')+
     '<button class="push" data-cmd="folder">Открыть папку ↗</button>'
-  if(section===transfers&&!search.value.trim()&&!license.value)result.innerHTML=list.map(t=>
-    `<div class="panel"><div class="row"><b>${t.app.name}</b><progress value="${t.bytes}" max="${t.total}"></progress><small>${t.busy?mib(t.speed)+'/с':''}</small>${t.error&&t.file===t.app.windows_x64?.file?action(t.app):queueButtons(t)}</div><p>${escapeText(t.error||t.done||(t.state==='paused'?'Пауза':t.busy?'Скачивание':'Ожидание'))}</p>${github(t.app)}</div>`
-  ).join('')||heading('Очередь пуста')
+  if(section===transfers&&!search.value.trim()&&!license.value){ if(!$('#transfers'))result.innerHTML=queueSettings(); $('#transfers').innerHTML=list.map(t=>
+    `<div class="panel"><div class="row"><b>${t.app.name}</b><small>${mib(t.bytes)} / ${mib(t.total)}</small><progress value="${t.bytes}" max="${t.total}"></progress><small>${t.busy?mib(t.speed)+'/с'+(t.speed>1024?' · ~'+Math.ceil((t.total-t.bytes)/t.speed)+' с':''):''}</small>${t.error&&t.file===t.app.windows_x64?.file?action(t.app):queueButtons(t)}</div><p>${escapeText(t.error||t.done||(t.state==='paused'?'Пауза':t.busy?'Скачивание':'Ожидание'))}</p>${github(t.app)}</div>`
+  ).join('')||heading('Очередь пуста') }
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-manage],[data-library]'))return
@@ -227,7 +238,7 @@ document.addEventListener('click',e=>{
   if(cmd==='pack')return pack()
   if(cmd==='batch'){const items=selected();dlg.close();if(items.length)enqueue(items);return}
   if(cmd==='refresh-models')return refreshModels()
-  if(['github','store','official','folder','models','license','source'].includes(cmd)){
+  if(['github','store','official','folder','models','license','secondLicense','source'].includes(cmd)){
     if(api){e.preventDefault();api.core.invoke('visit',{id:id||'',kind:cmd}).catch(err=>alert(err))}
     return
   }
@@ -251,6 +262,6 @@ async function init(){
   profiles=await (await fetch('profiles.json')).json()
   applyCatalog((api&&await api.core.invoke('snapshot'))||await (await fetch('catalog.json')).json())
   render()
-  if(api){monitor();pollJobs(true);setInterval(()=>pollJobs(),800);synchronize();checkLauncher();setInterval(()=>{synchronize();checkLauncher()},6*3600000)}
+  if(api){limit=await api.core.invoke("parallelism",{limit:null}).catch(()=>4)||4;monitor();pollJobs(true);setInterval(()=>pollJobs(),800);synchronize();checkLauncher();setInterval(()=>{synchronize();checkLauncher()},6*3600000)}
 }
 init().catch(err=>result.textContent=String(err))

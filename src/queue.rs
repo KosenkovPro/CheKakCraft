@@ -13,6 +13,23 @@ fn root() -> R<PathBuf> {
     #[cfg(not(test))]
     Ok(library::downloads()?.join(".queue"))
 }
+#[tauri::command]
+pub fn parallelism(limit: Option<usize>) -> R<usize> {
+    let dir = root()?;
+    fs::create_dir_all(&dir).map_err(err)?;
+    let path = dir.join("parallel");
+    if let Some(n) = limit {
+        if !(1..=16).contains(&n) {
+            return Err("Допустимо от 1 до 16".into());
+        }
+        write(&path, &json!(n))?
+    }
+    Ok(fs::read_to_string(path)
+        .ok()
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(4)
+        .clamp(1, 16))
+}
 fn lock(path: &Path) -> R<fs::File> {
     let f = fs::OpenOptions::new()
         .create(true)
@@ -59,6 +76,9 @@ pub fn control(id: &str, action: &str) -> R<()> {
     fs::write(&flag, action).map_err(err)?;
     if let Ok(_guard) = lock(&path.with_extension("lock")) {
         let mut job: Value = serde_json::from_slice(&fs::read(&path).map_err(err)?).map_err(err)?;
+        if job["state"] == "done" {
+            return Ok(());
+        }
         if action == "cancel" {
             if let Some(p) = lookup(id)?.windows_x64.filter(|p| job["sha"] == p.sha256) {
                 let part = library::downloads()?.join(format!("{}.part", p.sha256));
@@ -81,7 +101,14 @@ pub async fn fetch(entry: &App, p: &Package, dir: PathBuf, progress: impl Fn(u64
     fs::create_dir_all(&base).map_err(err)?;
     let path = base.join(format!("{}.json", entry.id));
     let flag = path.with_extension("control");
-    let _guard = lock(&path.with_extension("lock"))?;
+    let guard_path = path.with_extension("lock");
+    let _guard = match lock(&guard_path) {
+        Ok(g) => g,
+        Err(_) => {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            lock(&guard_path)?
+        }
+    };
     fs::write(&flag, "resume").map_err(err)?;
     let mut job = json!({"id":entry.id,"file":p.file,"sha":p.sha256,"total":p.bytes,"bytes":0,"state":"queued"});
     write(&path, &job)?;
@@ -121,7 +148,8 @@ pub async fn fetch(entry: &App, p: &Package, dir: PathBuf, progress: impl Fn(u64
                     stream = None;
                     file = None
                 } else if slot.is_none() {
-                    slot = (0..4).find_map(|i| lock(&base.join(format!("slot{i}"))).ok())
+                    slot = (0..parallelism(None)?)
+                        .find_map(|i| lock(&base.join(format!("slot{i}"))).ok())
                 }
                 job["state"] = json!(if paused {
                     "paused"

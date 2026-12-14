@@ -84,6 +84,8 @@ with sync_playwright() as pw:
     expect(page.locator('[data-library="check"]')).to_be_visible()
     page.locator('[data-library="check"]').click()
     expect(page.locator('[data-library="check"]')).to_be_enabled()
+    page.locator('[data-page="Загрузки"]').click()
+    expect(page.locator('#parallel option')).to_have_count(16)
     page.emulate_media(color_scheme="light")
     page.locator('[data-page="Главная"]').click()
     page.wait_for_function("document.body.classList.contains('light')")

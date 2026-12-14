@@ -51,7 +51,11 @@ pub fn native(mut data: Value) -> Value {
         for a in data["apps"].as_array_mut().unwrap() {
             a["exe"] = a[key]["exe"].clone();
             a["windows_x64"] = a[key].clone();
-            a["installers"] = json!([]);
+            a["installers"] = if a[key]["file"].as_str().is_some_and(|n| n.ends_with(".dmg")) {
+                json!([a[key]])
+            } else {
+                json!([])
+            };
             if !a["official"].is_string() {
                 a["official"] = json!(format!(
                     "https://github.com/{}/releases",
@@ -106,18 +110,37 @@ pub async fn sync_catalog() -> R<Value> {
 }
 #[tauri::command]
 pub async fn installer(id: String, index: usize) -> R<()> {
-    if !cfg!(windows) {
+    if !cfg!(any(windows, target_os = "macos")) {
         return Err("Только Windows".into());
     }
     let a = lookup(&id)?;
     let p = a.installers.get(index).ok_or("Нет пакета")?;
-    if !p.file.ends_with(".exe") && !p.file.ends_with(".msi") {
+    if !(cfg!(windows) && (p.file.ends_with(".exe") || p.file.ends_with(".msi"))
+        || cfg!(target_os = "macos") && p.file.ends_with(".dmg"))
+    {
         return Err("Неверный тип".into());
     }
+    let _guard = installer_lock()?;
     verify_and_open(&a, p).await
 }
+fn installer_lock() -> R<fs::File> {
+    let dir = library::root()?;
+    fs::create_dir_all(&dir).map_err(err)?;
+    let f = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(dir.join("installer.lock"))
+        .map_err(err)?;
+    f.try_lock().map_err(|_| "Уже запускается установщик")?;
+    Ok(f)
+}
 async fn verify_and_open(a: &App, p: &Package) -> R<()> {
-    let path = fetch(a, p, library::downloads()?.join(&a.id).join(&p.tag), |_| {}).await?;
+    let mut dir = library::downloads()?;
+    if !p.file.ends_with(".dmg") {
+        dir = dir.join(&a.id).join(&p.tag)
+    }
+    let path = fetch(a, p, dir, |_| {}).await?;
     let _file = check_file(std::path::Path::new(&path), p)?;
     open::that(path).map_err(err)
 }
@@ -204,7 +227,7 @@ pub fn tray(app: &mut tauri::App) -> tauri::Result<()> {
         .text("open", "Открыть CheKakCraft")
         .text("quit", "Выйти")
         .build()?;
-    tauri::tray::TrayIconBuilder::new()
+    tauri::tray::TrayIconBuilder::with_id("main-tray")
         .icon(app.default_window_icon().unwrap().clone())
         .tooltip("CheKakCraft")
         .menu(&menu)
@@ -224,6 +247,9 @@ pub fn tray(app: &mut tauri::App) -> tauri::Result<()> {
 }
 #[tauri::command]
 pub fn hide_to_tray(window: tauri::WebviewWindow) -> R<()> {
+    if window.app_handle().tray_by_id("main-tray").is_none() {
+        return window.minimize().map_err(err);
+    }
     window.hide().map_err(err)
 }
 #[cfg(test)]

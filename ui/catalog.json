@@ -646,7 +646,19 @@
       },
       "licenseUrl": "https://github.com/obsproject/obs-studio/blob/33.0.3/COPYING",
       "exe": "obs64.exe",
-      "licenseSha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+      "licenseSha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "macos_arm64": {
+        "tag": "33.0.3",
+        "file": "OBS-Studio-33.0.3-macOS-Apple.dmg",
+        "bytes": 209590030,
+        "sha256": "92212873b6f84c54285203cac3f846590ac00dfad76b312cf266100ff5edf0c8"
+      },
+      "macos_x64": {
+        "tag": "33.0.3",
+        "file": "OBS-Studio-33.0.3-macOS-Intel.dmg",
+        "bytes": 221815078,
+        "sha256": "45269723d1265563524cb3d635fe090a0b0e1104e3a2eb02ee5355bd16742903"
+      }
     },
     {
       "id": "throne",
@@ -692,7 +704,26 @@
       },
       "licenseUrl": "https://github.com/adramelech/MyXterm/blob/v0.1.2/LICENSE",
       "exe": "myxterm.exe",
-      "licenseSha256": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c"
+      "licenseSha256": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
+      "linux_x64": {
+        "tag": "v0.1.2",
+        "file": "MyXterm-0.1.2-x86_64.AppImage",
+        "bytes": 23103992,
+        "sha256": "24d067115b2ef87f4ec0e39932698a9578b1eb15038148874ee4e4438fffed87",
+        "exe": "myxterm.AppImage"
+      },
+      "macos_arm64": {
+        "tag": "v0.1.2",
+        "file": "myxterm-macos-arm64-v0.1.2.dmg",
+        "bytes": 20684079,
+        "sha256": "b3c6b7a4510c0ce7434a8bd058a35dcb38afe53e6f14d5331e51fbf9ec0c3a4f"
+      },
+      "macos_x64": {
+        "tag": "v0.1.2",
+        "file": "myxterm-macos-x86_64-v0.1.2.dmg",
+        "bytes": 22770945,
+        "sha256": "6e8ce1eeff5b3f7197715212ddf892c74b2cc6dd4195f79f8300a062edbcb0af"
+      }
     },
     {
       "id": "flameshot",
@@ -715,7 +746,19 @@
       },
       "licenseUrl": "https://github.com/flameshot-org/flameshot/blob/v15.0.0/LICENSE",
       "exe": "flameshot.exe",
-      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "macos_arm64": {
+        "tag": "v15.0.0",
+        "file": "Flameshot-15.0.0-macos-arm64.dmg",
+        "bytes": 38997972,
+        "sha256": "ff2f63fb630992385a8738f45fb819051dd6a30ff87909a8e98bfbf21170df3d"
+      },
+      "macos_x64": {
+        "tag": "v15.0.0",
+        "file": "Flameshot-15.0.0-macos-intel.dmg",
+        "bytes": 43497495,
+        "sha256": "bb3ba6c0f556c32051795d7007409e4d5ec2d810adb6c4e6e58498eeb1b51204"
+      }
     },
     {
       "id": "keepassxc",
@@ -738,7 +781,26 @@
       },
       "licenseUrl": "https://github.com/keepassxreboot/keepassxc/blob/2.8.0/COPYING",
       "exe": "KeePassXC.exe",
-      "licenseSha256": "f4cf558763d725e47a55da6f32735b3f0b3d69184870f921015b3c54b58bfb36"
+      "licenseSha256": "f4cf558763d725e47a55da6f32735b3f0b3d69184870f921015b3c54b58bfb36",
+      "macos_arm64": {
+        "tag": "2.8.0",
+        "file": "KeePassXC-2.8.0-1-arm64.dmg",
+        "bytes": 47786914,
+        "sha256": "85f0e75e258ef513f0fc7f5bf470cad0943b7d7e8191b2171f9898ad32e62b9c"
+      },
+      "linux_x64": {
+        "tag": "2.8.0",
+        "file": "KeePassXC-2.8.0-1-x86_64.AppImage",
+        "bytes": 52062712,
+        "sha256": "3ab1bfbb422272334b48057e6bfc984c839375d9a1cd9350c4ea62ca0b55ca5f",
+        "exe": "keepassxc.AppImage"
+      },
+      "macos_x64": {
+        "tag": "2.8.0",
+        "file": "KeePassXC-2.8.0-1-x86_64.dmg",
+        "bytes": 49791713,
+        "sha256": "28492c5535570020179150b2871b3c54abd032cbb8cdee2f1b3fa7c46cdba43e"
+      }
     },
     {
       "id": "tdesktop",
@@ -778,7 +840,26 @@
         "sha256": "56de045fbb5a74d586903367d3f7227276d538281b0068d8132de3318cdd5019"
       },
       "exe": "Tabby.exe",
-      "licenseSha256": "ac295694b9f56e90dce3cf58313ed891d0bd9178adec02d8503a0c07d9d34c68"
+      "licenseSha256": "ac295694b9f56e90dce3cf58313ed891d0bd9178adec02d8503a0c07d9d34c68",
+      "linux_x64": {
+        "tag": "v1.0.238",
+        "file": "tabby-1.0.238-linux-x64.AppImage",
+        "bytes": 168153321,
+        "sha256": "79efb773fef45f97cd3be200a70cb9dc690fcef8d6faa2dbc29679aa8f687d85",
+        "exe": "tabby.AppImage"
+      },
+      "macos_arm64": {
+        "tag": "v1.0.238",
+        "file": "tabby-1.0.238-macos-arm64.dmg",
+        "bytes": 162632008,
+        "sha256": "d61a7d1071b69ebb8296f7e62d5a224aac2b65ad8b1572c3c038dec877a35382"
+      },
+      "macos_x64": {
+        "tag": "v1.0.238",
+        "file": "tabby-1.0.238-macos-x86_64.dmg",
+        "bytes": 168689034,
+        "sha256": "ca0cd2e7e57cf76b6b534279ee30c98bd95aab1191f6bcd85b8b9e6f83f1b7df"
+      }
     },
     {
       "id": "termora",
@@ -802,7 +883,26 @@
         "sha256": "6729808e21e29718b49cb589fce26d696ebfafbe7e1af4cd4263dc693eeb0d78"
       },
       "exe": "Termora.exe",
-      "licenseSha256": "195f85095c638be287eb653ff9bbb80d3dc1507528f72402e38dbaf31c57ce05"
+      "licenseSha256": "195f85095c638be287eb653ff9bbb80d3dc1507528f72402e38dbaf31c57ce05",
+      "linux_x64": {
+        "tag": "1.0.17",
+        "file": "termora-1.0.17-linux-x86-64.AppImage",
+        "bytes": 69215424,
+        "sha256": "87eb74468455c69bb2411c592e2c09d90f10af859ff8fa29ff1cc6141940e4a4",
+        "exe": "termora.AppImage"
+      },
+      "macos_arm64": {
+        "tag": "1.0.17",
+        "file": "termora-1.0.17-osx-aarch64.dmg",
+        "bytes": 65777082,
+        "sha256": "d17af308c269e49b353059ce879bf6a242df6e322241f819d3908363e77f1479"
+      },
+      "macos_x64": {
+        "tag": "1.0.17",
+        "file": "termora-1.0.17-osx-x86-64.dmg",
+        "bytes": 67062352,
+        "sha256": "01b509e180d6677a96711170812b8d4d8701ff9f6a68382a2b7063392f2319de"
+      }
     },
     {
       "id": "winscp",
@@ -941,7 +1041,14 @@
         "sha256": "d704c12a8ce6d1fbe1a13155578ee5cf36b749a26503500cce38d8e68f900b0d"
       },
       "exe": "shotcut.exe",
-      "licenseSha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+      "licenseSha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "linux_x64": {
+        "tag": "v26.11.15",
+        "file": "shotcut-linux-x86_64-26.11.15.AppImage",
+        "bytes": 216413376,
+        "sha256": "5e2324f32eafc72de0cbd5f1882c54b058ec94efd6973e3f197b844ca4311c4a",
+        "exe": "shotcut.AppImage"
+      }
     },
     {
       "id": "blender",
@@ -1021,7 +1128,26 @@
         "sha256": "1740c5f17b952c04cf1b1612cf32f56c68a88105c045199526c7ea9678d309b0"
       },
       "exe": "LosslessCut.exe",
-      "licenseSha256": "ed4033ab1ae27bdff154db7f90a24a2ed166dc52bf0dcdc50f805e837448a802"
+      "licenseSha256": "ed4033ab1ae27bdff154db7f90a24a2ed166dc52bf0dcdc50f805e837448a802",
+      "linux_x64": {
+        "tag": "v3.70.2",
+        "file": "LosslessCut-linux-x86_64.AppImage",
+        "bytes": 221357823,
+        "sha256": "e9ea00c9cf6cdda10db9d9cd13fc9ca10d61cdc046a60f5ee340db6643164a4a",
+        "exe": "lossless-cut.AppImage"
+      },
+      "macos_arm64": {
+        "tag": "v3.70.2",
+        "file": "LosslessCut-mac-arm64.dmg",
+        "bytes": 165792537,
+        "sha256": "3c0e2b3ec25fec66cf0cef343450d9a333e4bba5d64456c34cd18e891a3f5947"
+      },
+      "macos_x64": {
+        "tag": "v3.70.2",
+        "file": "LosslessCut-mac-x64.dmg",
+        "bytes": 177945549,
+        "sha256": "5504f5b1ed485d694929f64db9c41516cfe866f5dc5f8bb2afaad7d9a99d975c"
+      }
     },
     {
       "id": "imagemagick",
@@ -1226,7 +1352,14 @@
         "sha256": "ba29d23f3f12097c925bdab6d80e831a84ed3a88a81ce94606e4dcc796fa87ee"
       },
       "exe": "rawtherapee.exe",
-      "licenseSha256": "8c75a9231db8906865e29706ed63aad18fd918c92c15dbefbb13c25fe42850b4"
+      "licenseSha256": "8c75a9231db8906865e29706ed63aad18fd918c92c15dbefbb13c25fe42850b4",
+      "linux_x64": {
+        "tag": "5.13",
+        "file": "RawTherapee_5.13_x86_64_release.AppImage",
+        "bytes": 130180288,
+        "sha256": "746a3509a234804c3a5f66649006ac29ac67f193a8559d2297357949a890b097",
+        "exe": "rawtherapee.AppImage"
+      }
     },
     {
       "id": "nomacs",
@@ -1249,7 +1382,26 @@
         "sha256": "608e7222d838286227746d121e5a8b7b19711cf67959fb13dfe65c4a5bde64e9"
       },
       "exe": "nomacs.exe",
-      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "linux_x64": {
+        "tag": "3.22.5",
+        "file": "nomacs-linux-x86_64.AppImage",
+        "bytes": 64735736,
+        "sha256": "427fab54df8a8372ca6ec85060ec78390bf0b9386ae844c72e5c801a9f168878",
+        "exe": "nomacs.AppImage"
+      },
+      "macos_arm64": {
+        "tag": "3.22.5",
+        "file": "nomacs-macOS-arm64.dmg",
+        "bytes": 45760395,
+        "sha256": "563f099f7f310d4c303a299368de84fe80fd5d94c3ac3b24e4d79387431ed965"
+      },
+      "macos_x64": {
+        "tag": "3.22.5",
+        "file": "nomacs-macOS-x86_64.dmg",
+        "bytes": 50316222,
+        "sha256": "88028257093dfd291e2158cd25bed37bb13b0cced5ff2b670f232beff55a1da8"
+      }
     },
     {
       "id": "imageglass",
@@ -1307,7 +1459,19 @@
         "sha256": "7fe970e9d40d24bfe447f2bad9cc314155d1212973ecd5a124e920b01e4c4026"
       },
       "exe": "doublecmd.exe",
-      "licenseSha256": "aef8b4222b79d0dbf6bf17cfff71c90a6a6bb8917a4162abe417b469ed22da2e"
+      "licenseSha256": "aef8b4222b79d0dbf6bf17cfff71c90a6a6bb8917a4162abe417b469ed22da2e",
+      "macos_arm64": {
+        "tag": "v1.2.12",
+        "file": "doublecmd-1.2.12.cocoa.aarch64.dmg",
+        "bytes": 18007997,
+        "sha256": "f53bbe00ddb877458751f73d178aaef4be31050378bbe435205ffdd3ccf11496"
+      },
+      "macos_x64": {
+        "tag": "v1.2.12",
+        "file": "doublecmd-1.2.12.cocoa.x86_64.dmg",
+        "bytes": 18751879,
+        "sha256": "c881fe0b8c54b81162297da1f22d057c917ce0495d1da8070438b7d66181a798"
+      }
     },
     {
       "id": "files",
@@ -1323,7 +1487,8 @@
       "official": "https://files.community/download",
       "stars": 47249,
       "forks": 3082,
-      "licenseUrl": "https://github.com/files-community/Files#license"
+      "licenseUrl": "https://github.com/files-community/Files/blob/main/LICENSE-MIT",
+      "secondLicense": "https://github.com/files-community/Files/blob/main/LICENSE-MPL"
     },
     {
       "id": "farmanager",
@@ -1517,7 +1682,7 @@
       "cover": 1,
       "license": "MPL-2.0",
       "github": "mozilla-firefox/firefox",
-      "licenseUrl": "https://github.com/mozilla-firefox/firefox/blob/main/toolkit/content/license.html",
+      "licenseUrl": "https://github.com/mozilla-firefox/firefox/blob/main/toolkit/content/license.html.mako",
       "official": "https://www.firefox.com/",
       "stars": 14120,
       "forks": 1922
@@ -1802,7 +1967,26 @@
         "bytes": 231406156,
         "sha256": "a1090868af8ac0ac04c22d79fdd02246fa115a78daf38a741d8db06df1753c1d"
       },
-      "licenseSha256": "2fa3f8948a0a17ea30b62845caf1ee8aae8b55b5417273920ca2df2642209e0e"
+      "licenseSha256": "2fa3f8948a0a17ea30b62845caf1ee8aae8b55b5417273920ca2df2642209e0e",
+      "linux_x64": {
+        "tag": "1.143.17232",
+        "file": "VSCodium-1.143.17232-anylinux-x86_64.AppImage",
+        "bytes": 194749973,
+        "sha256": "6f4e6192624f345c6f8f7fe543e6c98c6c928da63a32f3d48e4a49c2a44f2c95",
+        "exe": "vscodium.AppImage"
+      },
+      "macos_arm64": {
+        "tag": "1.143.17232",
+        "file": "VSCodium.arm64.1.143.17232.dmg",
+        "bytes": 206610884,
+        "sha256": "da2d91385ae73594b13208bc9df20cf4d905a94f84796a33bb3e09162481e475"
+      },
+      "macos_x64": {
+        "tag": "1.143.17232",
+        "file": "VSCodium.x64.1.143.17232.dmg",
+        "bytes": 213871511,
+        "sha256": "a9df6a0aa4c17b3ba3c0e71a329d473ab54d570a8254b813739b185264e02920"
+      }
     },
     {
       "github": "notepad-plus-plus/notepad-plus-plus",
@@ -1932,7 +2116,19 @@
         "bytes": 127710595,
         "sha256": "ae9001ee2fc8a7caf37a505289b39c38d0603c5563376acc366c4d723a293797"
       },
-      "licenseSha256": "3574a35d6ceb85fe03ed8dee865ebfcfbbd7c6de6899e890966f437ffe177373"
+      "licenseSha256": "3574a35d6ceb85fe03ed8dee865ebfcfbbd7c6de6899e890966f437ffe177373",
+      "macos_arm64": {
+        "tag": "26.3.0",
+        "file": "dbeaver-ce-26.3.0-macos-aarch64.dmg",
+        "bytes": 125913020,
+        "sha256": "039e17ab96283211c8a649da4612036f305fe51978c84e4f7bf171cc95ec7eda"
+      },
+      "macos_x64": {
+        "tag": "26.3.0",
+        "file": "dbeaver-ce-26.3.0-macos-x86_64.dmg",
+        "bytes": 127240822,
+        "sha256": "50482819bc13f917c248f415d63c0a9731e85bff05c5e10b48803ff9149dc5dc"
+      }
     },
     {
       "github": "HeidiSQL/HeidiSQL",
@@ -2176,7 +2372,26 @@
         "bytes": 201414794,
         "sha256": "13fc81b1f1f298a9135d67c19ca30431b88e26b88ca8becadb1bceaafcbe39d2"
       },
-      "licenseSha256": "2467b8901ba62f7708c479944468a677897472a39ecbda1d23818ecf9538620b"
+      "licenseSha256": "2467b8901ba62f7708c479944468a677897472a39ecbda1d23818ecf9538620b",
+      "macos_arm64": {
+        "tag": "2.0.4",
+        "file": "Logseq-darwin-arm64-2.0.4.dmg",
+        "bytes": 181463206,
+        "sha256": "6e91d3d1d6a4700319453cf9e91c641fbda841ed556e111a1d8c7f6a37540693"
+      },
+      "macos_x64": {
+        "tag": "2.0.4",
+        "file": "Logseq-darwin-x64-2.0.4.dmg",
+        "bytes": 173678984,
+        "sha256": "14b31edcf0bb2fdc098c0f7f9a6941a2fc7f4ec99fae9300ba835ecc3f232aec"
+      },
+      "linux_x64": {
+        "tag": "2.0.4",
+        "file": "Logseq-linux-x86_64-2.0.4.AppImage",
+        "bytes": 182306797,
+        "sha256": "3d470c2b8b765bcbc3632b0b8801f3f7b2a41511283aaa434cd92a9a95748c7b",
+        "exe": "logseq.AppImage"
+      }
     },
     {
       "github": "Zettlr/Zettlr",
@@ -2296,7 +2511,19 @@
         "bytes": 202093883,
         "sha256": "b584b648c650e317fa506490317a57f38d1cf9b71d94656c717ce8ed395ea5e2"
       },
-      "licenseSha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6"
+      "licenseSha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
+      "macos_arm64": {
+        "tag": "v2.5.3",
+        "file": "OrcaSlicer_Mac_universal_V2.5.3.dmg",
+        "bytes": 364915932,
+        "sha256": "7bc16298bf452f6c497e639c7e87d7f91725c0758ba97828fb48282a129af7bc"
+      },
+      "macos_x64": {
+        "tag": "v2.5.3",
+        "file": "OrcaSlicer_Mac_universal_V2.5.3.dmg",
+        "bytes": 364915932,
+        "sha256": "7bc16298bf452f6c497e639c7e87d7f91725c0758ba97828fb48282a129af7bc"
+      }
     },
     {
       "github": "prusa3d/PrusaSlicer",
@@ -2507,5 +2734,5 @@
       "model weights"
     ]
   },
-  "revision": 4
+  "revision": 5
 }
