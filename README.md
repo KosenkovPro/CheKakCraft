@@ -14,7 +14,7 @@ Our goal is to make professional software accessible to everyone, regardless of 
 
 ## Desktop 1.0.0
 
-[Download releases](https://github.com/KosenkovPro/CheKakCraft/releases) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
+[Download 1.0.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.0.0) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
 
 Find alternatives by product name or task. Select a role and experience level to build a toolkit. The interface is currently in Russian.
 
@@ -31,6 +31,22 @@ You can pause or cancel transfers and resume interrupted catalog downloads. Port
 License links refer to application source code. Third-party binaries, trademarks and model weights may have separate terms. The local AI section lists GGUF files from Downloads/CheKakCraft/Models and queries the local Ollama server for available models. The preferred model is saved only in CheKakCraft.
 
 Build with Rust MSVC, Visual Studio C++ Build Tools, and WebView2 using `cargo build --target x86_64-pc-windows-msvc`. The current Tauri frontend uses local HTML, CSS, and JavaScript. The bundled snapshot in `ui/catalog.json` comes from [CheKakCraftCatalog](https://github.com/KosenkovPro/CheKakCraftCatalog).
+
+## Installation
+
+| System | Package |
+| --- | --- |
+| Windows 10 and 11 x64 | setup.exe or MSI |
+| Ubuntu x64 | DEB or AppImage |
+| Arch Linux x64 | pkg.tar.zst |
+| macOS Intel | x64.dmg |
+| macOS Apple Silicon | aarch64.dmg |
+
+Check your download against SHA256SUMS in the release. Run `python scripts/verify_release.py v1.0.0` with Python 3.11+ to download and verify all seven packages. The catalog signature authenticates the catalog only. The installers lack commercial code signing and Apple notarization. Your system may block installation.
+
+## Local MCP server
+
+Point your client to the installed `chekakcraft-mcp` executable, with the `.exe` extension on Windows. The client starts it over stdio without arguments. Try `list_professions`, then `plan_profession` with `{"profession":"designer","level":"Senior"}`. Review the results with `get_app`. Use `queue_download` and keep the client open while monitoring `list_downloads`. The desktop queue can pause or cancel these transfers. All clients share the per-app installation permissions set in the desktop app. The server has no command to launch software or grant permissions.
 
 ## Features
 
