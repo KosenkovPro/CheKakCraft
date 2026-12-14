@@ -1,10 +1,10 @@
-## CheKakCraft 1.1.1
+## CheKakCraft 1.1.2
 
-- Installed apps now show their launch buttons on the first render. If the destination setting is missing, the launcher can recover a unique Apps location from installed records.
-- The launcher and MCP can share an explicit portable profile next to their executables.
-- Completed, failed and cancelled downloads stay in history. The footer counts only active and queued transfers. Paused downloads have their own counter.
+In Downloads, select a separate folder for packages. CheKakCraft detects existing packages by filename and size, then checks SHA-256 before reuse. Your installation folder stays unchanged.
 
-From 1.1.0, check for updates and select “Обновить сейчас”. Keep the existing installation directory. See the [library guide](https://github.com/KosenkovPro/CheKakCraft/blob/main/docs/library-mcp.ru.md) for portable profiles.
+Enable “Скачивать и обновлять исходный код” to save ZIP source archives in Sources when downloading or updating apps. The option is off by default. You can also request sources from an installed app’s details. A missing upstream tag does not block installation. Archives contain the repository at the matching tag and are not executed.
+
+Includes the 1.1.1 fixes for library startup, portable profiles and the active transfer counter.
 
 | Platform | Download |
 | --- | --- |

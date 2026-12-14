@@ -196,6 +196,7 @@ async fn transfer(id: &str, dir: PathBuf, progress: impl Fn(u64)) -> Result<Stri
     };
     fetch(&entry, p, dir, progress).await
 }
+mod downloads;
 mod queue;
 mod store;
 use queue::fetch;
@@ -295,7 +296,7 @@ fn subsystem_inventory() -> serde_json::Value {
 #[tauri::command]
 async fn inventory() -> Result<serde_json::Value, String> {
     Ok(
-        serde_json::json!({"subsystem":subsystem_inventory(),"local":library::states()?,"external":library::external(),"root":library::default_apps()?,"cache":library::downloads()?}),
+        serde_json::json!({"subsystem":subsystem_inventory(),"local":library::states()?,"external":library::external(),"root":library::default_apps()?,"cache":library::downloads()?,"preferences":downloads::settings()?}),
     )
 }
 #[tauri::command]
@@ -325,6 +326,9 @@ pub fn run() {
             control_job,
             inventory,
             library::choose_library,
+            downloads::set_downloads,
+            downloads::get_source,
+            downloads::cached_packages,
             manage,
             visit,
             download,

@@ -121,6 +121,12 @@ pub async fn fetch(entry: &App, p: &Package, dir: PathBuf, progress: impl Fn(u64
     write(&path, &job)?;
     let part = dir.join(format!("{}.part", p.sha256));
     let dest = dir.join(&p.file);
+    #[cfg(not(test))]
+    let dest = if entry.id != "chekakcraft" && !entry.github.is_empty() && !dest.exists() {
+        downloads::existing(entry, p).unwrap_or(dest)
+    } else {
+        dest
+    };
     let mut slot = None;
     let result: R<()> = async {
         fs::create_dir_all(&dir).map_err(err)?;
@@ -248,6 +254,19 @@ pub async fn fetch(entry: &App, p: &Package, dir: PathBuf, progress: impl Fn(u64
     .await;
     match &result {
         Ok(()) => {
+            if entry.id != "chekakcraft"
+                && !entry.github.is_empty()
+                && p.kind.as_deref() != Some("wsl")
+                && downloads::settings()?.sources
+            {
+                job["state"] = json!("source");
+                job["bytes"] = json!(p.bytes);
+                write(&path, &job)?;
+                match downloads::source(entry, &p.tag).await {
+                    Ok(path) => job["sourcePath"] = json!(path),
+                    Err(e) => job["sourceError"] = json!(e),
+                }
+            }
             job["state"] = json!("done");
             job["bytes"] = json!(p.bytes);
             job["path"] = json!(dest)

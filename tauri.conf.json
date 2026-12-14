@@ -1,6 +1,6 @@
 {
   "productName": "CheKakCraft",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "identifier": "store.chekak.craft",
   "build": {
     "frontendDist": "ui"

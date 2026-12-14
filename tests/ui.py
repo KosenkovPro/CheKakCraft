@@ -13,7 +13,15 @@ with sync_playwright() as pw:
     page.add_init_script("""window.__TAURI__={
       event:{listen: async()=>{}},
       core:{invoke:async(cmd,args)=> {
-        if(cmd==='inventory') return {local:window.owned||{},external:{firefox:'145.0'},root:'Test'}
+        if(cmd==='inventory') return {local:window.owned||{},external:{firefox:'145.0'},root:'Test',preferences:window.prefs||{},cache:window.prefs?.folder||'Cache'}
+        if(cmd==='set_downloads'){
+          window.prefs??={}
+          if(args.action==='sources')window.prefs.sources=args.enabled
+          else window.prefs.folder=args.action==='pick'?'Packages':null
+          return true
+        }
+        if(cmd==='cached_packages')return ['wordcraft']
+        if(cmd==='get_source')return 'Sources/wordcraft/wordcraft-v0.21.0.zip'
         if(cmd==='jobs') return window.testJobs||[]
         if(cmd==='manage'){
           if(args.action==='install')window.owned={[args.id]:{current:{tag:'v1.0'}}}
@@ -90,6 +98,19 @@ with sync_playwright() as pw:
     expect(page.locator('[data-library="check"]')).to_be_enabled()
     page.locator('[data-page="Загрузки"]').click()
     expect(page.locator('#parallel option')).to_have_count(16)
+    expect(page.locator('#source-choice')).not_to_be_checked()
+    page.locator('[data-pref="pick"]').click()
+    expect(page.locator('#results')).to_contain_text('Packages')
+    page.locator('#source-choice').check()
+    expect(page.locator('#source-choice')).to_be_checked()
+    page.locator('#found-files summary').click()
+    page.locator('#found-files [data-detail="wordcraft"]').click()
+    page.locator('dialog [data-source-id]').click()
+    expect(page.locator('dialog')).to_contain_text('wordcraft-v0.21.0.zip')
+    page.keyboard.press('Escape')
+    page.locator('#source-choice').uncheck()
+    page.locator('[data-pref="default"]').click()
+    expect(page.locator('#results')).to_contain_text('Cache')
     page.emulate_media(color_scheme="light")
     page.locator('[data-page="Главная"]').click()
     page.wait_for_function("document.body.classList.contains('light')")

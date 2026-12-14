@@ -181,6 +181,9 @@ pub fn choose_library() -> ResultOf<bool> {
     Ok(true)
 }
 pub fn downloads() -> ResultOf<PathBuf> {
+    if let Some(dir) = downloads::settings()?.folder {
+        return Ok(dir);
+    }
     if let Some(dir) = destination()? {
         return Ok(dir.join("Cache"));
     }

@@ -32,7 +32,7 @@ function action(a,inside=false){
   const job=tasks.get(a.id)
   const task=job?.file&&job.file!==a.windows_x64?.file?null:job
   if(!a.windows_x64)return `<a data-cmd="official" data-id="${a.id}" href="${a.official}" target="_blank" rel="noopener">${a.sourceOnly?'Исходники':a.platform==='linux'?'Для Linux':'Сайт проекта'} ↗</a>`
-  return `<button class="down push" data-id="${a.id}" data-cmd="${task&&!task.error&&!task.done?'tasks':'get'}">${icon('down')}${task?(task.error?'Повторить':task.done?'Проверить файл':'В очереди'):'Скачать'}</button>`
+  return `<button class="down push" data-id="${a.id}" data-cmd="${task&&!task.error&&!task.done?'tasks':'get'}">${icon('down')}${task?(task.error?'Повторить':task.done?'Проверить файл':'В очереди'):cachedIds.has(a.id)?'Проверить файл':'Скачать'}</button>`
 }
 function terms(a){
   if(a.secondLicense)return '<a data-cmd="license" data-id="'+a.id+'" href="'+a.licenseUrl+'">MIT ↗</a> / <a data-cmd="secondLicense" data-id="'+a.id+'" href="'+a.secondLicense+'">MPL-2.0 ↗</a>'
@@ -66,7 +66,7 @@ function render(){
   license.hidden=section===transfers&&!q
   $('h1').textContent=q?'Результаты поиска':section
   if([shelf,updates].includes(section)){libraryPage(q);status();return}
-  if(!filtering&&section===transfers){result.innerHTML=queueSettings();status();return}
+  if(!filtering&&section===transfers){result.innerHTML=queueSettings();status();scanDownloads();return}
   if(section===aiPage&&!q){
     result.innerHTML=modelPanel()+heading('Приложения для ИИ')+grid(apps.filter(a=>a.category===aiPage&&(!license.value||a.license===license.value)))
     refreshModels()
@@ -101,7 +101,7 @@ function detail(a){
   const p=a.windows_x64
   modal(a.name,`<p>${a.description} · ${terms(a)}</p>${github(a)}${a.note?'<p>'+a.note+'</p>':''}
     <p>${p?(p.kind==='wsl'?'Образ Ubuntu для WSLg':platformName)+' · '+p.tag+' · '+mib(p.bytes)+'<br>'+p.file+'<br><small>SHA-256 · '+p.sha256+'</small>':a.sourceOnly?'Только исходный код':a.platform==='linux'?'Только Linux':'Официальный источник проекта'}</p>
-    <div class="row"><button class="outline" data-cmd="save" data-id="${a.id}">${saved.has(a.id)?'Убрать из избранного':'В избранное'}</button>${action(a,true)}</div>${controls(a)}<div class="row">${installerButtons(a)}</div>${screenFor(a)}${compare(a)}`)
+    <div class="row"><button class="outline" data-cmd="save" data-id="${a.id}">${saved.has(a.id)?'Убрать из избранного':'В избранное'}</button>${sourceButton(a)}${action(a,true)}</div>${controls(a)}<div class="row">${installerButtons(a)}</div>${screenFor(a)}${compare(a)}`)
 }
 let profiles=[],platformName='Windows x64',platformKey='windows_x64',catalogRevision=0
 function pack(index=0,level=3){
@@ -144,12 +144,12 @@ function startDownload(id){
  api.core.invoke('download',{id}).catch(e=>{const t=tasks.get(id);if(t)t.error=String(e)}).finally(()=>{pending.delete(id);pollJobs()})
 }
 function queueButtons(t){
- if(t.done||t.error)return ''
+ if(t.done||t.error||t.state==='source')return ''
  return ['cancel',t.state==='paused'?'resume':'pause'].reverse().map(key=>'<button class="outline" data-control="'+key+'" data-id="'+t.app.id+'">'+({pause:'Пауза',resume:'Продолжить',cancel:'Отмена'})[key]+'</button>').join('')
 }
 let polling=false,limit=4
 function queueSettings(){
- return '<div class="row"><label for="parallel">Одновременных загрузок</label><select id="parallel">'+Array.from({length:16},(_,i)=>'<option '+(i+1===limit?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div><div id="transfers"></div>'
+ return downloadPreferences()+'<div class="row"><label for="parallel">Одновременных загрузок</label><select id="parallel">'+Array.from({length:16},(_,i)=>'<option '+(i+1===limit?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div><div id="transfers"></div>'
 }
 document.addEventListener('change',async e=>{
  if(e.target.id==='parallel'){
@@ -176,8 +176,8 @@ async function pollJobs(recover=false){
    const interrupted=!job.active&&['running','queued','paused'].includes(job.state)
    if(interrupted&&recover&&job.state!=='paused'&&retryable)startDownload(job.id)
    tasks.set(job.id,{app,bytes:job.bytes,total:job.total,state:interrupted?'paused':job.state,busy,speed,time:now,file:job.file,
-    done:job.state==='done'?'SHA-256 проверен · '+job.path:'',
-    error:job.error||(job.state==='cancelled'?'Отменено':interrupted&&!retryable?'Повторите операцию из карточки':'')})
+    done:job.state==='done'?'SHA-256 проверен · '+job.path+(job.sourcePath?' · Исходники: '+job.sourcePath:job.sourceError?' · Исходники: '+job.sourceError:''):'',
+    error:job.error||(job.state==='source'&&!job.active?'Загрузка исходников прервана':job.state==='cancelled'?'Отменено':interrupted&&!retryable?'Повторите операцию из карточки':'')})
   }
   if(list.length||previousSize!==tasks.size)status()
  }catch(e){if(section===transfers)$('#transfers').textContent=String(e)}finally{polling=false}
@@ -247,7 +247,7 @@ function status(){
   if(section===transfers&&!search.value.trim()&&!license.value){
     if(!$('#transfers'))result.innerHTML=queueSettings()
     const rows=items=>items.map(t=>
-    `<div class="panel"><div class="row"><b>${t.app.name}</b><small>${mib(t.bytes)} / ${mib(t.total)}</small><progress value="${t.bytes}" max="${t.total}"></progress><small>${t.busy?mib(t.speed)+'/с'+(t.speed>1024?' · ~'+Math.ceil((t.total-t.bytes)/t.speed)+' с':''):''}</small>${t.error&&t.file===t.app.windows_x64?.file?action(t.app):queueButtons(t)}</div><p>${escapeText(t.error||t.done||(t.state==='paused'?'Пауза':t.busy?'Скачивание':'Ожидание'))}</p>${github(t.app)}</div>`
+    `<div class="panel"><div class="row"><b>${t.app.name}</b><small>${mib(t.bytes)} / ${mib(t.total)}</small><progress value="${t.bytes}" max="${t.total}"></progress><small>${t.busy?mib(t.speed)+'/с'+(t.speed>1024?' · ~'+Math.ceil((t.total-t.bytes)/t.speed)+' с':''):''}</small>${t.error&&t.file===t.app.windows_x64?.file?action(t.app):queueButtons(t)}</div><p>${escapeText(t.error||t.done||(t.state==='source'?'Скачивание исходного кода':t.state==='paused'?'Пауза':t.busy?'Скачивание':'Ожидание'))}</p>${github(t.app)}</div>`
     ).join('')
     $('#transfers').innerHTML=(rows(list)||heading('Очередь пуста'))+
       (paused.length?heading('На паузе · '+paused.length)+rows(paused):'')+
