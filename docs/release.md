@@ -1,21 +1,41 @@
-## CheKakCraft 1.1.2
+**CheKakCraft теперь говорит на 15 языках.** Откройте 🌐 в верхней панели и выберите язык. Можно продолжать с той же карточки приложения и с тем же поисковым запросом.
 
-In Downloads, select a separate folder for packages. CheKakCraft detects existing packages by filename and size, then checks SHA-256 before reuse. Your installation folder stays unchanged.
+## ✨ Что нового
 
-Enable “Скачивать и обновлять исходный код” to save ZIP source archives in Sources when downloading or updating apps. The option is off by default. You can also request sources from an installed app’s details. A missing upstream tag does not block installation. Archives contain the repository at the matching tag and are not executed.
+- 🌍 **Локализация без перезапуска.** Переведены интерфейс, категории, профессии, описания 112 приложений, примечания и системные сообщения. Для арабского языка добавлена раскладка справа налево.
+- ⚡ **Быстрее открываются разделы.** Обложки подготовлены заранее. Библиотека и очередь пропускают лишние перерисовки, когда данные не изменились.
+- 🔎 **Поиск прощает опечатки.** Попробуйте ввести `Excel`, `фотошоп` или даже `зрщещырщз` в английской раскладке.
+- 📂 **Своя папка загрузок.** Выберите папку с уже скачанными пакетами в разделе загрузок. CheKakCraft сверит имя и размер, а перед использованием проверит SHA-256. Папка установленных программ останется на месте.
+- 🧩 **Исходный код по желанию.** Включите «Скачивать и обновлять исходный код», чтобы сохранять ZIP-архивы версий в `Sources`. По умолчанию опция выключена. Если у проекта нет подходящего тега, установка программы продолжится.
+- 🤖 **Язык ответов MCP.** Задайте `CHEKAK_LANGUAGE=en` для сервера или передайте `language` в отдельном запросе. Например, вызовите `get_app` с `{"id":"gridcraft","language":"de"}`.
 
-Includes the 1.1.1 fixes for library startup, portable profiles and the active transfer counter.
+<details>
+<summary>🌐 Все 15 языков</summary>
 
-| Platform | Download |
+Русский · English · 简体中文 · Español · Deutsch · Français · Português (Brasil) · 日本語 · 한국어 · Italiano · Türkçe · Polski · Українська · हिन्दी · العربية
+
+Переводы встроены в приложение. При подготовке использовались локальные языковые модели и ручная редактура. Если заметите неточность, пришлите язык, снимок экрана и предложенный вариант в [Telegram](https://t.me/chekakstore).
+
+</details>
+
+## 📦 Какой файл скачать
+
+| Система | Файл в разделе Assets |
 | --- | --- |
-| Windows 10 and 11 x64 | setup.exe for the current user or MSI |
-| Ubuntu x64 | DEB or AppImage |
-| Arch Linux x64 | pkg.tar.zst |
-| macOS Intel | x64.dmg |
-| macOS Apple Silicon | aarch64.dmg |
+| 🪟 Windows 10 и 11 x64 | `x64-setup.exe` для обычной установки или `.msi` |
+| 🐧 Ubuntu x64 | `.deb` или `.AppImage` |
+| 🐧 Arch Linux x64 | `.pkg.tar.zst` |
+| 🍎 macOS на Intel | `x64.dmg` |
+| 🍎 macOS на Apple Silicon | `aarch64.dmg` |
 
-Compare your download against SHA256SUMS. The catalog signature authenticates the catalog only. The installers have no commercial code-signing certificate or Apple notarization. Operating systems may block installation. No administrator access is required for portable installation in a writable folder.
+В уже установленном CheKakCraft откройте **Обновления → Проверить CheKakCraft**. На Linux и macOS завершите установку скачанного пакета вручную. Набор доступных приложений зависит от системы.
 
-Automatic updates are opt-in per portable app. Close the app before updating. Keep a backup of settings stored inside a portable directory. System packages use their own installation wizard. macOS disk images and Linux package updates require manual completion.
+**🔐 Проверка файлов.** Контрольные суммы семи пакетов собраны в `SHA256SUMS`. Установщики без коммерческой подписи, образы macOS без нотариального заверения Apple. Система может предупредить об этом при открытии.
 
-[Руководство на русском](https://github.com/KosenkovPro/CheKakCraft/blob/main/README.ru.md) · [MCP](https://github.com/KosenkovPro/CheKakCraft/blob/main/docs/library-mcp.ru.md) · [Support](mailto:support@chekak.store)
+---
+
+### 🇬🇧 English highlights
+
+Switch between 15 languages without restarting or losing your search. Browse faster with pre-rendered covers, reuse downloads from a folder of your choice and optionally save source archives alongside updates. MCP clients can request localized responses per call. Check your package against `SHA256SUMS`. The builds lack commercial code signing and Apple notarization.
+
+[📖 English guide](https://github.com/KosenkovPro/CheKakCraft/blob/v1.2.0/README.md) · [Руководство](https://github.com/KosenkovPro/CheKakCraft/blob/v1.2.0/README.ru.md) · [MCP](https://github.com/KosenkovPro/CheKakCraft/blob/v1.2.0/docs/library-mcp.ru.md) · [CheKakStore](https://chekak.store/) · [Поддержка](mailto:support@chekak.store)

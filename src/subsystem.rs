@@ -110,7 +110,7 @@ pub async fn manage(id: &str, action: &str) -> R<String> {
         std::thread::spawn(move || {
             let _ = child.wait();
         });
-        return Ok("Открыто".into());
+        return Ok("app_opened".into());
     }
     if action == "install" {
         let setup=format!("set -e; id -u craft >/dev/null 2>&1 || useradd -m -s /bin/bash craft; export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get -y --no-install-recommends install dbus-daemon dbus-x11 ca-certificates fonts-dejavu-core {apt}");

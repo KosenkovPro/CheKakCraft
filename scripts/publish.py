@@ -29,7 +29,7 @@ def main():
             with path.open("rb") as source:
                 out.write(hashlib.file_digest(source, "sha256").hexdigest() + "  " + path.name + "\n")
     result = subprocess.run(["gh", "release", "create", tag, "--verify-tag", "--title",
-                             "CheKakCraft " + tag, "--notes-file", "docs/release.md",
+                             "🌍 CheKakCraft " + tag + " · 15 языков и быстрый каталог", "--latest", "--notes-file", "docs/release.md",
                              str(manifest), *map(str, selected)], capture_output=True, text=True)
     if result.returncode:
         print("::error::" + result.stderr.replace("\n", " ")[:450], flush=True)

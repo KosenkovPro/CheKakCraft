@@ -1,0 +1,10 @@
+{
+  "tagMissingRepo": "В репозитории нет архива тега ",
+  "indexMissing": "Не найден индекс библиотеки в ",
+  "appsMissing": "Не найдена папка Apps в ",
+  "installed": "Установлено ",
+  "availableVersion": "Доступно ",
+  "updatedVersion": "Обновлено до ",
+  "requiredValue": "Укажите ",
+  "extractStatus": "Распаковка завершилась с кодом "
+}

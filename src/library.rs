@@ -162,7 +162,7 @@ pub fn default_apps() -> ResultOf<PathBuf> {
 #[tauri::command]
 pub fn choose_library() -> ResultOf<bool> {
     let Some(dir) = rfd::FileDialog::new()
-        .set_title("Библиотека CheKakCraft · Apps и Cache")
+        .set_title(languages::label("chekakcraft_library_apps_and_cache"))
         .pick_folder()
     else {
         return Ok(false);
@@ -505,7 +505,7 @@ fn activate(dir: &Path, entry: &App, p: &Package, archive: &Path, mut s: State) 
                 .replace("{tag}", &s.current.as_ref().unwrap().tag),
         )?
     {
-        return Err("Ожидает закрытия".into());
+        return Err("waiting_for_exit".into());
     }
     let current = Installed {
         folder: staging.path().file_name().unwrap().to_string_lossy().into(),
@@ -748,7 +748,7 @@ async fn operate_in(
             return Err("Папка уже выбрана".into());
         }
         let Some(base) = rfd::FileDialog::new()
-            .set_title("Расположение библиотеки CheKakCraft")
+            .set_title(languages::label("chekakcraft_library_location"))
             .pick_folder()
         else {
             return Ok("Без изменений".into());
@@ -867,13 +867,13 @@ async fn operate_in(
                     let _ = child.wait();
                 });
             }
-            return Ok("Открыто".into());
+            return Ok("app_opened".into());
         }
         "auto" => s.auto = enabled,
         "pin" => s.pinned = enabled,
         "rollback" => {
             if running(exe)? {
-                return Err("Ожидает закрытия".into());
+                return Err("waiting_for_exit".into());
             }
             executable(
                 &storage(&dir, &s),
@@ -891,7 +891,7 @@ async fn operate_in(
                 return Ok(format!("Доступно {}", p.tag));
             }
             if running(exe)? {
-                return Err("Ожидает закрытия".into());
+                return Err("waiting_for_exit".into());
             }
             if p.direct.is_none() {
                 verify_terms(&a, &p.tag).await?

@@ -254,8 +254,8 @@ pub async fn launcher_update(app: tauri::AppHandle, install: bool) -> R<Option<S
 pub fn tray(app: &mut tauri::App) -> tauri::Result<()> {
     use tauri::menu::MenuBuilder;
     let menu = MenuBuilder::new(app)
-        .text("open", "Открыть CheKakCraft")
-        .text("quit", "Выйти")
+        .text("open", crate::languages::label("open_chekakcraft"))
+        .text("quit", crate::languages::label("quit"))
         .build()?;
     tauri::tray::TrayIconBuilder::with_id("main-tray")
         .icon(app.default_window_icon().unwrap().clone())

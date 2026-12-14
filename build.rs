@@ -76,5 +76,30 @@ fn main() {
             );
         }
     }
+    println!("cargo:rerun-if-changed=ui/locales");
+    let codes: serde_json::Value =
+        serde_json::from_str(include_str!("ui/locales/languages.json")).unwrap();
+    let mut packs = serde_json::Map::new();
+    for code in codes.as_object().unwrap().keys() {
+        assert!(code.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'));
+        let mut pack = serde_json::Map::new();
+        for group in ["interface", "catalog", "messages"] {
+            let path = format!("ui/locales/{code}/{group}.json");
+            let values: serde_json::Map<String, serde_json::Value> =
+                serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            for (key, value) in values {
+                assert!(
+                    value
+                        .as_str()
+                        .is_some_and(|s| !s.trim().is_empty() && !s.contains(['<', '>'])),
+                    "{code}/{key}"
+                );
+                assert!(pack.insert(key, value).is_none());
+            }
+        }
+        packs.insert(code.clone(), serde_json::Value::Object(pack));
+    }
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("languages.json");
+    std::fs::write(out, serde_json::to_vec(&packs).unwrap()).unwrap();
     tauri_build::build()
 }

@@ -1,19 +1,27 @@
 <!doctype html>
-<html lang="ru"><head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="image" href="covers/hero.webp" fetchpriority="high">
+<link rel="preload" as="image" href="covers/0.webp">
+<link rel="preload" as="image" href="covers/1.webp">
+<link rel="preload" as="image" href="covers/2.webp">
+<link rel="preload" as="image" href="covers/3.webp">
 <title>CheKakCraft</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <section id="shell">
 <aside>
 <div class="brand"><img src="chekakcraft.svg" alt=""><span>CheKakCraft</span></div>
-<div class="label">Обзор</div><div id="menu"></div>
-<div class="label">Категории</div><div id="categories"></div>
-<div class="bottom"><button data-cmd="folder">Папка загрузок</button></div>
+<div class="label" data-i18n="overview"></div><div id="menu"></div>
+<div class="label" data-i18n="categories"></div><div id="categories"></div>
+<div class="bottom"><button data-language>⚙ <span data-i18n="settings"></span></button><button data-cmd="folder" data-i18n="downloadFolder"></button></div>
 </aside>
-<header><button id="collapse" aria-label="Свернуть меню"></button>
-<label class="search"><input type="search" placeholder="Название, задача или программа, которую хотите заменить"><kbd>Ctrl K</kbd></label>
-<button id="launcher" hidden class="primary"></button><button id="tray" class="outline">В трей</button><a class="push" href="https://chekak.store/" data-cmd="store" target="_blank" rel="noopener">CheKakStore ↗</a></header>
-<main><div class="row"><h1></h1><select id="license" class="push" aria-label="Фильтр по лицензии"><option value="">Все лицензии</option></select></div>
+<header><button id="collapse"></button>
+<label class="search"><input type="search"><kbd>Ctrl K</kbd></label>
+<button id="launcher" hidden class="primary"></button><button id="language" data-language>🌐</button><button id="tray" class="outline" data-i18n="tray"></button><a class="push" href="https://chekak.store/" data-cmd="store" target="_blank" rel="noopener">CheKakStore ↗</a></header>
+<main><div class="row"><h1></h1><select id="license" class="push"><option value="" data-i18n="allLicenses"></option></select></div>
 <div id="results"></div></main><footer></footer></section>
 <dialog></dialog>
+<dialog id="language-panel"><div class="row"><h2></h2><button class="push">✕</button></div>
+<input type="text" dir="auto"><div class="languages"></div></dialog>
+<script src="vendor/i18next.min.js"></script><script src="i18n.js"></script>
 <script src="art.js"></script><script src="icons.js"></script><script src="models.js"></script><script src="library.js"></script><script src="downloads.js"></script><script src="app.js"></script></body></html>

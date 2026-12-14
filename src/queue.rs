@@ -57,7 +57,11 @@ pub fn jobs() -> R<Vec<Value>> {
             if let Ok(mut j) = serde_json::from_slice::<Value>(&fs::read(&path).unwrap_or_default())
             {
                 if j.is_object() {
-                    j["active"] = json!(lock(&path.with_extension("lock")).is_err());
+                    let unfinished = matches!(
+                        j["state"].as_str(),
+                        Some("running" | "queued" | "paused" | "source")
+                    );
+                    j["active"] = json!(unfinished && lock(&path.with_extension("lock")).is_err());
                     out.push(j)
                 }
             }

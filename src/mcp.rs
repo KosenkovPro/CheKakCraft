@@ -2,6 +2,9 @@ use crate::{library, transfer};
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 
+fn language() -> String {
+    std::env::var("CHEKAK_LANGUAGE").unwrap_or_else(|_| "ru".into())
+}
 fn tools() -> Vec<Value> {
     [
         ("list_downloads","Статус общей очереди загрузок",""),
@@ -15,12 +18,13 @@ fn tools() -> Vec<Value> {
         ("download_app","Скачать проверяемый архив из каталога в папку загрузок","id"),
         ("install_app","Установить portable без запуска, только если пользователь заранее разрешил это в интерфейсе","id"),
     ].into_iter().map(|(name,description,param)|{
-        let schema=if param.is_empty(){json!({"type":"object","properties":{},"additionalProperties":false})}else{
+        let mut schema=if param.is_empty(){json!({"type":"object","properties":{},"additionalProperties":false})}else{
             let mut s=json!({"type":"object","properties":{(param):{"type":"string","minLength":1}},"required":[param],"additionalProperties":false});
             if param=="profession"{s["properties"]["level"]=json!({"type":"string","enum":["Junior","Middle","Senior"],"default":"Senior"})}
             s
         };
-        json!({"name":name,"description":description,"inputSchema":schema})
+        schema["properties"]["language"]=json!({"type":"string","description":crate::languages::pack(&language())["localeHint"]});
+        json!({"name":name,"description":crate::languages::translate(&language(),description),"inputSchema":schema})
     }).collect()
 }
 fn summary(a: &Value) -> Value {
@@ -44,12 +48,30 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
             .filter(|s| !s.is_empty())
             .ok_or_else(|| format!("Укажите {key}"))
     };
-    let data = crate::store::snapshot();
+    let default = language();
+    let code = args["language"].as_str().unwrap_or(&default);
+    let data = crate::languages::catalog(code);
     let apps = data["apps"].as_array().unwrap();
     match name {
-        "list_downloads" => Ok(json!(crate::queue::jobs()?)),
+        "list_downloads" => {
+            let mut jobs = json!(crate::queue::jobs()?);
+            for job in jobs.as_array_mut().unwrap() {
+                for key in ["error", "sourceError"] {
+                    if let Some(value) = job[key].as_str() {
+                        job[key] = Value::String(crate::languages::message(code, value));
+                    }
+                }
+            }
+            Ok(jobs)
+        }
         "list_professions" => {
-            Ok(serde_json::from_str(include_str!("../ui/profiles.json")).unwrap())
+            let mut roles = crate::languages::roles(code);
+            if code != "ru" {
+                for role in &mut roles {
+                    role["aliases"] = role["name"].clone();
+                }
+            }
+            Ok(Value::Array(roles))
         }
         "search_apps" => {
             let query = param("query")?.to_lowercase();
@@ -83,8 +105,7 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
                 "Senior" => 3,
                 _ => return Err("Неизвестный уровень".into()),
             };
-            let sets: Vec<Value> =
-                serde_json::from_str(include_str!("../ui/profiles.json")).unwrap();
+            let sets = crate::languages::roles(code);
             let q = q.replace('ё', "е");
             let role = sets
                 .iter()
@@ -122,7 +143,21 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
                 .find(|a| a["id"] == id)
                 .ok_or("Нет такого приложения")?;
             match name {
-                "get_app" => Ok(a.clone()),
+                "get_app" => {
+                    let mut item = a.clone();
+                    if code != "ru" {
+                        if let Some(words) = item["keywords"].as_str() {
+                            item["keywords"] = Value::String(
+                                words
+                                    .split_whitespace()
+                                    .filter(|w| w.is_ascii())
+                                    .collect::<Vec<_>>()
+                                    .join(" "),
+                            );
+                        }
+                    }
+                    Ok(item)
+                }
                 "queue_download" => {
                     if a["windows_x64"].is_null() {
                         return Err("Нет сборки".into());
@@ -139,8 +174,14 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
                 "download_app" => {
                     Ok(json!({"file":transfer(id,library::downloads()?,|_|{}).await?}))
                 }
-                "install_app" => Ok(json!(library::operate(id, "agent_install", false).await?)),
-                "check_updates" => Ok(json!(library::operate(id, "check", false).await?)),
+                "install_app" => Ok(json!(crate::languages::message(
+                    code,
+                    &library::operate(id, "agent_install", false).await?
+                ))),
+                "check_updates" => Ok(json!(crate::languages::message(
+                    code,
+                    &library::operate(id, "check", false).await?
+                ))),
                 _ => Err("Неизвестный инструмент".into()),
             }
         }
@@ -148,9 +189,13 @@ async fn call(name: &str, args: &Value) -> Result<Value, String> {
 }
 async fn handle(msg: Value, ready: &mut bool) -> Option<Value> {
     let id = msg.get("id")?;
-    let error = |code: i32, message: &str| json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}});
+    let default = language();
+    let locale = msg["params"]["arguments"]["language"]
+        .as_str()
+        .unwrap_or(&default);
+    let error = |code: i32, message: &str| json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":crate::languages::pack(locale)[message]}});
     if msg["jsonrpc"] != "2.0" {
-        return Some(error(-32600, "Invalid request"));
+        return Some(error(-32600, "invalidRequest"));
     }
     let params = &msg["params"];
     let result = match msg["method"].as_str()? {
@@ -163,18 +208,22 @@ async fn handle(msg: Value, ready: &mut bool) -> Option<Value> {
             json!({"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"CheKakCraft","version":env!("CARGO_PKG_VERSION")}})
         }
         "ping" => json!({}),
-        _ if !*ready => return Some(error(-32002, "Initialize first")),
+        _ if !*ready => return Some(error(-32002, "initializeFirst")),
         "tools/list" => json!({"tools":tools()}),
         "tools/call" => {
             let Some(name) = params["name"].as_str() else {
-                return Some(error(-32602, "Missing tool name"));
+                return Some(error(-32602, "missingTool"));
             };
             let res = call(name, params.get("arguments").unwrap_or(&json!({}))).await;
             let failed = res.is_err();
-            let text = res.map(|v| v.to_string()).unwrap_or_else(|e| e);
+            let default = language();
+            let code = params["arguments"]["language"].as_str().unwrap_or(&default);
+            let text = res
+                .map(|v| v.to_string())
+                .unwrap_or_else(|e| crate::languages::message(code, &e));
             json!({"isError":failed,"content":[{"type":"text","text":text}]})
         }
-        _ => return Some(error(-32601, "Method not found")),
+        _ => return Some(error(-32601, "methodMissing")),
     };
     Some(json!({"jsonrpc":"2.0","id":id,"result":result}))
 }
@@ -185,7 +234,7 @@ pub fn serve() {
         let response = match serde_json::from_str(&line) {
             Ok(m) => tauri::async_runtime::block_on(handle(m, &mut ready)),
             Err(_) => Some(
-                json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
+                json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":crate::languages::pack(&language())["badJson"]}}),
             ),
         };
         if let Some(value) = response {

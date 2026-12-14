@@ -1,19 +1,21 @@
 const $ = s => document.querySelector(s)
 const icon = name => `<svg class="ico" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`
 const escapeText = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const mib = n => (n/1048576).toFixed(1)+' МБ'
+const mib = n => decimal.format(n/1048576)+" "+tr('mb')
 const search = $('input'), license = $('#license'), result = $('#results'), dlg = $('dialog')
-const home='Главная', catalog='Каталог', favorites='Избранное', transfers='Загрузки'
+const home='home', catalog='catalog', favorites='favorites', transfers='downloads'
 let apps=[], section=home, timer
 const saved = new Set(JSON.parse(localStorage.getItem('saved')||'[]'))
 const tasks = new Map()
-const appById = id => apps.find(a=>a.id===id)
+let byId=new Map(),searchIndex=new Map()
+const appById = id => byId.get(id)
 
 const featured = ['filmcraft','photocraft','vectorcraft','wordcraft']
 const basics = ['obs-studio','tdesktop','keepassxc','flameshot','throne','myxterm']
 const api = window.__TAURI__
 
 function openSection(name){
+  clearTimeout(timer)
   section=name
   search.value=''
   license.value=''
@@ -21,139 +23,144 @@ function openSection(name){
   render()
 }
 function menu(names,icons){
-  return names.map((n,i)=>`<button title="${n}" data-page="${n}" class="${section===n?'on':''}">${icon(icons[i]||'grid')}<span>${n}</span></button>`).join('')
+  return names.map((n,i)=>`<button title="${escapeText(tr(n))}" data-page="${n}" class="${section===n?'on':''}">${icon(icons[i]||'grid')}<span>${tr(n)}</span></button>`).join('')
 }
 function github(a){
-  return `<div class="stats"><a data-cmd="github" data-id="${a.id}" href="https://github.com/${a.github}" target="_blank" rel="noopener">${a.id==='tor-browser'?'GitHub · загрузчик':a.id==='librewolf'?'GitHub · авторы':'GitHub'} ↗</a>${a.source?`<a data-cmd="source" data-id="${a.id}" href="${a.source}" target="_blank" rel="noopener">Код ↗</a>`:`<small title="Звёзды и форки">★ ${a.stars.toLocaleString('ru')}　⑂ ${a.forks.toLocaleString('ru')}</small>`}</div>`
+  return `<div class="stats"><a data-cmd="github" data-id="${a.id}" href="https://github.com/${a.github}" target="_blank" rel="noopener">${a.id==='tor-browser'?tr('githubLoader'):a.id==='librewolf'?tr('githubAuthors'):'GitHub'} ↗</a>${a.source?`<a data-cmd="source" data-id="${a.id}" href="${a.source}" target="_blank" rel="noopener">${tr('code')}</a>`:`<small title="${escapeText(tr('popularity'))}">★ ${integer.format(a.stars)}　⑂ ${integer.format(a.forks)}</small>`}</div>`
 }
 function action(a,inside=false){
-  if(!inside&&installed(a.id)&&!dlg.open&&section!==transfers&&section!==shelf&&section!==updates)return manageBtn(a.id,"launch","Запустить","down push")
+  if(!inside&&installed(a.id)&&section!==transfers&&section!==shelf&&section!==updates)return manageBtn(a.id,"launch",tr('launch'),"down push")
   if(a.windows_x64?.kind==='wsl')return inside?'':`<button class="outline push">WSLg</button>`
   const job=tasks.get(a.id)
   const task=job?.file&&job.file!==a.windows_x64?.file?null:job
-  if(!a.windows_x64)return `<a data-cmd="official" data-id="${a.id}" href="${a.official}" target="_blank" rel="noopener">${a.sourceOnly?'Исходники':a.platform==='linux'?'Для Linux':'Сайт проекта'} ↗</a>`
-  return `<button class="down push" data-id="${a.id}" data-cmd="${task&&!task.error&&!task.done?'tasks':'get'}">${icon('down')}${task?(task.error?'Повторить':task.done?'Проверить файл':'В очереди'):cachedIds.has(a.id)?'Проверить файл':'Скачать'}</button>`
+  if(!a.windows_x64)return `<a data-cmd="official" data-id="${a.id}" href="${a.official}" target="_blank" rel="noopener">${a.sourceOnly?tr('sources'):a.platform==='linux'?tr('linux'):tr('website')} ↗</a>`
+  return `<button class="down push" data-id="${a.id}" data-cmd="${task&&!task.error&&!task.done?'tasks':'get'}">${icon('down')}${task?(task.error?tr('retry'):task.done?tr('verify'):tr('queued')):cachedIds.has(a.id)?tr('verify'):tr('download')}</button>`
 }
 function terms(a){
   if(a.secondLicense)return '<a data-cmd="license" data-id="'+a.id+'" href="'+a.licenseUrl+'">MIT ↗</a> / <a data-cmd="secondLicense" data-id="'+a.id+'" href="'+a.secondLicense+'">MPL-2.0 ↗</a>'
-  return `<a data-id="${a.id}" data-cmd="license" href="${a.licenseUrl}" target="_blank" rel="noopener" title="Открыть условия лицензии">${a.license} ↗</a>`
+  return `<a data-id="${a.id}" data-cmd="license" href="${a.licenseUrl}" target="_blank" rel="noopener" title="${escapeText(tr('license'))}">${a.license} ↗</a>`
 }
 function card(a){
   const pkg=a.windows_x64
-  return `<article class="card" data-detail="${a.id}"><canvas class="pic" data-k="${a.id==="vectorcraft"?1:a.cover}"></canvas>
+  return `<article class="card" data-detail="${a.id}">${cover(a)}
   <div class="info"><div class="row"><img class="app" src="fallback/${a.icon}.svg" alt=""><div><h3>${a.name}</h3><small>${terms(a)}</small></div></div>
-  <p>${a.description}<br><small>${a.alternative?'Альтернатива '+a.alternative:a.category}</small></p>
+  <p>${a.description}<br><small>${a.alternative?tr('alternative')+" "+a.alternative:tr(a.category)}</small></p>
   ${github(a)}<div class="row"><small>${pkg?mib(pkg.bytes):''}</small>${action(a)}</div></div></article>`
 }
 function grid(list){
-  return list.length?'<div class="grid">'+list.map(card).join('')+'</div>':'<p class="title">Здесь пока нет приложений.</p>'
+  return list.length?'<div class="grid">'+list.map(card).join('')+'</div>':"<p class=\"title\">"+tr('empty')+"</p>"
 }
 function heading(t){return '<div class="title"><h2>'+t+'</h2></div>'}
-const covers = new IntersectionObserver(entries=>{
-  for(const entry of entries){
-    if(entry.isIntersecting&&entry.target.isConnected){
-      covers.unobserve(entry.target)
-      paint(entry.target)
+let menuSection
+function render(){
+  const q=normalize(search.value.trim())
+  if(menuSection!==section){
+    menuSection=section
+    for(const button of document.querySelectorAll('aside [data-page]')){
+      button.classList.toggle('on',button.dataset.page===section)
     }
   }
-},{root:$('main'),rootMargin:'180px'})
-function render(){
-  covers.disconnect()
-  const q=search.value.toLowerCase().trim()
-  $('#menu').innerHTML=menu([home,catalog,shelf,updates,aiPage,favorites,transfers],['home','grid','book','sync','code','star','down'])
-  $('#categories').innerHTML=menu([...new Set(apps.map(a=>a.category).filter(c=>c!==aiPage))],['book','grid','tool','play','list','code','tool','bag'])
   const filtering=q||license.value
   license.hidden=section===transfers&&!q
-  $('h1').textContent=q?'Результаты поиска':section
+  $('h1').textContent=q?tr('results'):tr(section)
   if([shelf,updates].includes(section)){libraryPage(q);status();return}
-  if(!filtering&&section===transfers){result.innerHTML=queueSettings();status();scanDownloads();return}
+  if(!filtering&&section===transfers){result.innerHTML=queueSettings();status();scanDownloads();if(api){pollJobs();scheduleJobs()}return}
   if(section===aiPage&&!q){
-    result.innerHTML=modelPanel()+heading('Приложения для ИИ')+grid(apps.filter(a=>a.category===aiPage&&(!license.value||a.license===license.value)))
+    result.innerHTML=modelPanel()+heading(tr('aiApps'))+grid(apps.filter(a=>a.category===aiPage&&(!license.value||a.license===license.value)))
     refreshModels()
   }else if(!filtering&&section===home){
-    result.innerHTML=`<div class="hero" data-cmd="pack"><canvas class="pic"></canvas><div class="label">Набор по профессии　 /　 Senior</div>
-    <h1>Видеомонтажёр</h1><p>Монтаж, эффекты и звук в одном наборе</p>
-    <div class="row"><button class="primary">Смотреть набор ${icon('arrow')}</button></div></div>
-    <div class="title"><h2>Главные альтернативы · Storytold</h2><button class="push" data-page="Каталог">Весь каталог ${icon('arrow')}</button></div>`
-    +grid(featured.map(appById))+heading('На каждый день')+grid(basics.map(appById))
-    +heading('Другие инструменты Storytold')+grid(apps.filter(a=>a.github.startsWith('storytold/')&&!featured.includes(a.id)))
-    +heading('Другие приложения')+grid(apps.filter(a=>!a.github.startsWith('storytold/')&&!basics.includes(a.id)))
+    result.innerHTML=`<div class="hero" data-cmd="pack"><img class="pic" src="covers/hero.webp" fetchpriority="high" alt=""><div class="label">${tr('heroLabel')}</div>
+    <h1>${tr('heroTitle')}</h1><p>${tr('heroSubtitle')}</p>
+    <div class="row"><button class="primary">${tr('viewKit')} ${icon('arrow')}</button></div></div>
+    <div class="title"><h2>${tr('featured')}</h2><button class="push" data-page="${catalog}">${tr('fullCatalog')} ${icon('arrow')}</button></div>`
+    +grid(featured.map(appById))+heading(tr('daily'))+grid(basics.map(appById))
+    +heading(tr('otherStudio'))+grid(apps.filter(a=>a.github.startsWith('storytold/')&&!featured.includes(a.id)))
+    +heading(tr('otherApps'))+grid(apps.filter(a=>!a.github.startsWith('storytold/')&&!basics.includes(a.id)))
   }else{
+    const words=q.split(/\s+/)
     const found=apps.filter(a=>{
       if(license.value&&a.license!==license.value)return false
       if(!q&&section===favorites&&!saved.has(a.id))return false
       if(!q&&![home,catalog,favorites,transfers].includes(section)&&a.category!==section)return false
-      const terms=[a.name,a.alternative,a.description,a.keywords,a.category,a.github,a.license].join(' ').toLowerCase()
-      return q.split(/\s+/).every(t=>terms.includes(t))
+      const terms=searchIndex.get(a.id)
+      return words.every(word=>matchesWord(terms,word))
     })
+    if(!found.length&&q.length>=5){
+      for(const a of apps){
+        if(license.value&&a.license!==license.value)continue
+        if(normalize(a.name+' '+a.alternative).split(/\s+/).some(word=>nearWord(word,q)))found.push(a)
+      }
+    }
     result.innerHTML=grid(found)
   }
-  result.querySelectorAll('canvas').forEach(canvas=>covers.observe(canvas))
   status()
 }
 function modal(title,body){
   dlg.onchange=null
   dlg.classList.toggle('full',body.includes('class="compare"'))
-  dlg.innerHTML=`<div class="row"><h2>${title}</h2><button class="push" data-cmd="close">${icon('close')}</button></div>`+body
+  dlg.innerHTML=`<div class="row"><h2>${title}</h2><button class="push" data-language aria-label="${escapeText(tr('language'))}">🌐</button><button data-cmd="close">${icon('close')}</button></div>`+body
   if(!dlg.open)dlg.showModal()
 }
 function detail(a){
+  dlg.dataset.item=a.id
   const p=a.windows_x64
   modal(a.name,`<p>${a.description} · ${terms(a)}</p>${github(a)}${a.note?'<p>'+a.note+'</p>':''}
-    <p>${p?(p.kind==='wsl'?'Образ Ubuntu для WSLg':platformName)+' · '+p.tag+' · '+mib(p.bytes)+'<br>'+p.file+'<br><small>SHA-256 · '+p.sha256+'</small>':a.sourceOnly?'Только исходный код':a.platform==='linux'?'Только Linux':'Официальный источник проекта'}</p>
-    <div class="row"><button class="outline" data-cmd="save" data-id="${a.id}">${saved.has(a.id)?'Убрать из избранного':'В избранное'}</button>${sourceButton(a)}${action(a,true)}</div>${controls(a)}<div class="row">${installerButtons(a)}</div>${screenFor(a)}${compare(a)}`)
+    <p>${p?(p.kind==='wsl'?tr('ubuntuImage'):platformName)+' · '+p.tag+' · '+mib(p.bytes)+'<br>'+p.file+'<br><small>SHA-256 · '+p.sha256+'</small>':a.sourceOnly?tr('sourceOnly'):a.platform==='linux'?tr('linuxOnly'):tr('official')}</p>
+    <div class="row"><button class="outline" data-cmd="save" data-id="${a.id}">${saved.has(a.id)?tr('unsave'):tr('save')}</button>${sourceButton(a)}${action(a,true)}</div>${controls(a)}<div class="row">${installerButtons(a)}</div>${screenFor(a)}${compare(a)}`)
 }
 let profiles=[],platformName='Windows x64',platformKey='windows_x64',catalogRevision=0
 function pack(index=0,level=3){
+  delete dlg.dataset.item
   const profile=profiles[index]
   const choices=profiles.map((p,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>'+p.name+'</option>').join('')
   const levels=['Junior','Middle','Senior'].map((l,i)=>'<option value="'+(i+1)+'" '+(level===i+1?'selected':'')+'>'+l+'</option>').join('')
-  modal('Набор по профессии','<div class="row"><select id="role">'+choices+'</select><select id="level">'+levels+'</select></div>'+
-  profile.ids.slice(0,level).map(appById).map(a=>'<p><label><input type="checkbox" '+(a.windows_x64&&a.windows_x64.kind!=='wsl'?'checked':'disabled')+' value="'+a.id+'"> <b>'+a.name+'</b> · '+a.description+' · '+(a.windows_x64?mib(a.windows_x64.bytes):'Сайт проекта')+'</label></p>'+github(a)).join('')+'<p id="total"></p><div class="row"><button class="outline" data-cmd="batch">Скачать выбранные</button><button class="primary" data-cmd="install-set">Установить набор</button></div>')
-  const update=()=>{$('#total').textContent='Всего '+mib(selected().reduce((s,a)=>s+a.windows_x64.bytes,0));dlg.querySelector('[data-cmd=batch]').disabled=!selected().length;dlg.querySelector('[data-cmd=install-set]').disabled=!selected().some(canInstall)}
+  modal(tr('kit'),'<div class="row"><select id="role">'+choices+'</select><select id="level">'+levels+'</select></div>'+
+  profile.ids.slice(0,level).map(appById).map(a=>'<p><label><input type="checkbox" '+(a.windows_x64&&a.windows_x64.kind!=='wsl'?'checked':'disabled')+' value="'+a.id+'"> <b>'+a.name+'</b> · '+a.description+' · '+(a.windows_x64?mib(a.windows_x64.bytes):tr('website'))+'</label></p>'+github(a)).join('')+"<p id=\"total\"></p><div class=\"row\"><button class=\"outline\" data-cmd=\"batch\">"+tr('selected')+"</button><button class=\"primary\" data-cmd=\"install-set\">"+tr('installKit')+"</button></div>")
+  const update=()=>{$('#total').textContent=tr('total')+" "+mib(selected().reduce((s,a)=>s+a.windows_x64.bytes,0));dlg.querySelector('[data-cmd=batch]').disabled=!selected().length;dlg.querySelector('[data-cmd=install-set]').disabled=!selected().some(canInstall)}
   dlg.onchange=e=>e.target.matches('select')?pack(+$('#role').value,+$('#level').value):update()
   update()
 }
 const canInstall=a=>a.exe&&!installed(a.id)&&!inventory.local[a.id]?.archived&&a.windows_x64?.kind!=='installer'
 async function installSet(){
  const items=selected().filter(canInstall)
- if(!items.length||!confirm('Установить без запуска в библиотеку следующие программы?\n'+items.map(a=>a.name+' · '+a.windows_x64.tag).join('\n')))return
+ if(!items.length||!confirm(tr('confirmKit')+"\n"+items.map(a=>a.name+' · '+a.windows_x64.tag).join('\n')))return
  dlg.close();openSection(transfers)
  await Promise.all(items.map(a=>operate(a.id,'install',true)))
  await refreshInventory(false)
  if(section===transfers)openSection(shelf)
  const errors=items.filter(a=>!installed(a.id))
- if(errors.length)alert(errors.map(a=>a.name+' · '+reports.get(a.id)).join('\n'))
+ if(errors.length)alert(errors.map(a=>a.name+' · '+localMessage(reports.get(a.id))).join('\n'))
 }
 function screenFor(a){
  const key=({'notepad-plus-plus':'notepad',soundcraft:'soundcraft',anicraft:'anicraft'})[a.id]
- return key?'<details open><summary>Снимок окна · Windows</summary><img class="screen" src="screens/'+key+'.png" alt="'+a.name+'"></details>':''
+ return key?"<details open><summary>"+tr('screenshot')+"</summary><img class=\"screen\" src=\"screens/"+key+'.png" alt="'+a.name+'"></details>':''
 }
 function compare(a){
  const candidates=apps.filter(x=>x.id!==a.id&&x.category===a.category).sort((x,y)=>Number(y.alternative===a.alternative)-Number(x.alternative===a.alternative))
- return '<h3>Сравнить в категории «'+a.category+'»</h3>'+[a,...candidates.slice(0,2)].map(x=>'<button class="compare" data-detail="'+x.id+'"><img class="app" src="fallback/'+x.icon+'.svg" alt=""><span><b>'+x.name+'</b><br>'+x.description+'</span><small class="push">'+x.license+'<br>'+(x.windows_x64?mib(x.windows_x64.bytes):'На сайте')+'</small></button>').join('')
+ return "<h3>"+tr('compare')+' · '+tr(a.category)+'</h3>'+[a,...candidates.slice(0,2)].map(x=>'<button class="compare" data-detail="'+x.id+'"><img class="app" src="fallback/'+x.icon+'.svg" alt=""><span><b>'+x.name+'</b><br>'+x.description+'</span><small class="push">'+x.license+'<br>'+(x.windows_x64?mib(x.windows_x64.bytes):tr('site'))+'</small></button>').join('')
 }
 function installerButtons(a){
  if(a.windows_x64?.kind==='wsl')return ''
- return (a.installers||[]).map((p,i)=>'<button class="outline" data-installer="'+i+'" data-id="'+a.id+'">Установщик '+p.file.split('.').pop().toUpperCase()+' · '+mib(p.bytes)+'</button>').join('')
+ return (a.installers||[]).map((p,i)=>'<button class="outline" data-installer="'+i+'" data-id="'+a.id+"\">"+tr('installer')+" "+p.file.split('.').pop().toUpperCase()+' · '+mib(p.bytes)+'</button>').join('')
 }
 const pending=new Set()
 function startDownload(id){
  if(pending.has(id))return
  pending.add(id)
+ scheduleJobs()
  api.core.invoke('download',{id}).catch(e=>{const t=tasks.get(id);if(t)t.error=String(e)}).finally(()=>{pending.delete(id);pollJobs()})
 }
 function queueButtons(t){
  if(t.done||t.error||t.state==='source')return ''
- return ['cancel',t.state==='paused'?'resume':'pause'].reverse().map(key=>'<button class="outline" data-control="'+key+'" data-id="'+t.app.id+'">'+({pause:'Пауза',resume:'Продолжить',cancel:'Отмена'})[key]+'</button>').join('')
+ return ['cancel',t.state==='paused'?'resume':'pause'].reverse().map(key=>'<button class="outline" data-control="'+key+'" data-id="'+t.app.id+'">'+({pause:tr('pause'),resume:tr('resume'),cancel:tr('cancel')})[key]+'</button>').join('')
 }
-let polling=false,limit=4
+let polling=false,limit=4,lastJobs=""
 function queueSettings(){
- return downloadPreferences()+'<div class="row"><label for="parallel">Одновременных загрузок</label><select id="parallel">'+Array.from({length:16},(_,i)=>'<option '+(i+1===limit?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div><div id="transfers"></div>'
+ return downloadPreferences()+"<div class=\"row\"><label for=\"parallel\">"+tr('parallel')+"</label><select id=\"parallel\">"+Array.from({length:16},(_,i)=>'<option '+(i+1===limit?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></div><div id="transfers"></div>'
 }
 document.addEventListener('change',async e=>{
  if(e.target.id==='parallel'){
- try{limit=await api.core.invoke('parallelism',{limit:+e.target.value})}catch(err){alert(String(err))}
+ try{limit=await api.core.invoke('parallelism',{limit:+e.target.value})}catch(err){alert(localMessage(String(err)))}
  }
 })
 async function pollJobs(recover=false){
@@ -162,6 +169,9 @@ async function pollJobs(recover=false){
  try{
   const list=await api.core.invoke('jobs')
   if(!Array.isArray(list))return
+  const signature=JSON.stringify(list)
+  if(!recover&&signature===lastJobs&&!pending.size&&![...tasks.values()].some(t=>t.busy||!t.state))return
+  lastJobs=signature
   const known=new Set(list.map(j=>j.id))
   const previousSize=tasks.size
   for(const id of tasks.keys())if(!known.has(id)&&!pending.has(id))tasks.delete(id)
@@ -176,11 +186,19 @@ async function pollJobs(recover=false){
    const interrupted=!job.active&&['running','queued','paused'].includes(job.state)
    if(interrupted&&recover&&job.state!=='paused'&&retryable)startDownload(job.id)
    tasks.set(job.id,{app,bytes:job.bytes,total:job.total,state:interrupted?'paused':job.state,busy,speed,time:now,file:job.file,
-    done:job.state==='done'?'SHA-256 проверен · '+job.path+(job.sourcePath?' · Исходники: '+job.sourcePath:job.sourceError?' · Исходники: '+job.sourceError:''):'',
-    error:job.error||(job.state==='source'&&!job.active?'Загрузка исходников прервана':job.state==='cancelled'?'Отменено':interrupted&&!retryable?'Повторите операцию из карточки':'')})
+    done:job.state==='done',job,
+    error:job.error||job.state==='cancelled'||interrupted&&!retryable||job.state==='source'&&!job.active,
+    errorKey:job.state==='source'&&!job.active?'interrupted':job.state==='cancelled'?'cancelled':interrupted&&!retryable?'retryCard':''})
   }
   if(list.length||previousSize!==tasks.size)status()
- }catch(e){if(section===transfers)$('#transfers').textContent=String(e)}finally{polling=false}
+ }catch(e){if(section===transfers)$('#transfers').textContent=localMessage(String(e))}finally{polling=false}
+}
+let jobTimer
+function scheduleJobs(){
+ clearTimeout(jobTimer)
+ const active=pending.size||[...tasks.values()].some(t=>t.busy||t.state==='queued'||t.state==='source')
+ const delay=active||section===transfers?800:document.hidden?12000:3000
+ jobTimer=setTimeout(async()=>{await pollJobs();scheduleJobs()},delay)
 }
 function enqueue(items){
  for(const app of items){tasks.set(app.id,{app,bytes:0,speed:0,total:app.windows_x64.bytes});startDownload(app.id)}
@@ -188,8 +206,15 @@ function enqueue(items){
 }
 function applyCatalog(data){
  if(!data?.apps)return
- apps=data.apps;catalogRevision=data.revision;platformKey=data.target||'windows_x64'
+ originalCatalog=data
+ profiles=originalRoles.map(p=>({...p,name:strings[roleKeys.get(p.name)]||p.name}))
+ apps=data.apps.map(translateApp);catalogRevision=data.revision;platformKey=data.target||'windows_x64'
  platformName=({windows_x64:'Windows x64',linux_x64:'Linux x64',macos_arm64:'macOS Apple Silicon',macos_x64:'macOS Intel'})[platformKey]||platformKey
+ byId=new Map(apps.map(a=>[a.id,a]))
+ searchIndex=buildSearch(data.apps)
+ $('#menu').innerHTML=menu([home,catalog,shelf,updates,aiPage,favorites,transfers],['home','grid','book','sync','code','star','down'])
+ $('#categories').innerHTML=menu([...new Set(apps.map(a=>a.category).filter(c=>c!==aiPage))],['book','grid','tool','play','list','code','tool','bag'])
+ menuSection=section
  const current=license.value
  license.length=1
  for(const name of new Set(apps.map(a=>a.license)))license.add(new Option(name,name))
@@ -199,15 +224,15 @@ async function synchronize(manual=false){
  try{
  const next=await api.core.invoke('sync_catalog')
  if(next?.revision>catalogRevision){applyCatalog(next);render()}
- if(manual)alert('Каталог · редакция '+catalogRevision)
- }catch(e){if(manual)alert(String(e))}
+ if(manual)alert(tr('revision')+" "+catalogRevision)
+ }catch(e){if(manual)alert(localMessage(String(e)))}
 }
 async function checkLauncher(manual=false){
  try{
  const v=await api.core.invoke('launcher_update',{install:false})
- if(v){$('#launcher').textContent='Обновить сейчас · '+v;$('#launcher').hidden=false}
- else if(manual)alert('Новых версий нет')
- }catch(e){if(manual)alert(String(e))}
+ if(v){$('#launcher').dataset.version=v;$('#launcher').textContent=tr('updateNow')+" · "+v;$('#launcher').hidden=false}
+ else {$('#launcher').hidden=true;delete $('#launcher').dataset.version;if(manual)alert(tr('noUpdates'))}
+ }catch(e){if(manual)alert(localMessage(String(e)))}
 }
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-control],[data-installer],#launcher,#tray,[data-sync],[data-version]')
@@ -220,7 +245,7 @@ document.addEventListener('click',async e=>{
  if(el.hasAttribute('data-version'))return checkLauncher(true)
  if(installer!=null){
  const a=appById(id)
- if(!confirm('Скачать, проверить и открыть системный установщик '+a.installers[installer].file+'?'))return
+ if(!confirm(tr('confirmInstaller')+" "+a.installers[installer].file+'?'))return
  dlg.close();openSection(transfers)
  await api.core.invoke('installer',{id,index:+installer});return
  }
@@ -230,9 +255,17 @@ document.addEventListener('click',async e=>{
  if(jobs.some(j=>j.id===id&&!j.active&&j.state==='queued'))startDownload(id)
  }
  await pollJobs()
- }catch(err){alert(String(err))}
+ }catch(err){alert(localMessage(String(err)))}
 })
 const selected=()=>Array.from(dlg.querySelectorAll('input:checked'),el=>appById(el.value))
+let lastFooter=''
+function taskMessage(t){
+ if(t.errorKey)return tr(t.errorKey)
+ if(t.error)return localMessage(t.error)
+ if(!t.done)return ''
+ const j=t.job,source=j.sourcePath||localMessage(j.sourceError)
+ return tr('verified')+' · '+j.path+(source?' · '+tr('sourceLabel')+' '+source:'')
+}
 function status(){
   const all=[...tasks.values()]
   const history=all.filter(t=>t.done||t.error)
@@ -240,18 +273,19 @@ function status(){
   const list=all.filter(t=>!t.done&&!t.error&&t.state!=='paused')
   const bytes=list.reduce((s,t)=>s+t.bytes,0),total=list.reduce((s,t)=>s+t.total,0)
   const speed=list.reduce((s,t)=>s+(t.busy?t.speed:0),0)
-  $('footer').innerHTML=`<button data-cmd="tasks">${icon('down')} Загрузки · ${list.length}</button>`+
-    (total?`<progress value="${bytes}" max="${total}"></progress><small>${mib(bytes)} / ${mib(total)}</small><b class="accent">${mib(speed)}/с</b>`:paused.length?'':'<small>Очередь пуста</small>')+
-    (paused.length?'<small>На паузе · '+paused.length+'</small>':'')+
-    '<button class="push" data-cmd="folder">Открыть папку ↗</button>'
+  const footerMarkup=`<button data-cmd="tasks">${icon('down')} ${tr('downloads')} · ${list.length}</button>`+
+    (total?`<progress value="${bytes}" max="${total}"></progress><small>${mib(bytes)} / ${mib(total)}</small><b class="accent">${mib(speed)}${tr('perSecond')}</b>`:paused.length?'':"<small>"+tr('noJobs')+"</small>")+
+    (paused.length?"<small>"+tr('paused')+" · "+paused.length+'</small>':'')+
+    "<button class=\"push\" data-cmd=\"folder\">"+tr('openFolder')+"</button>"
+  if(footerMarkup!==lastFooter){$('footer').innerHTML=footerMarkup;lastFooter=footerMarkup}
   if(section===transfers&&!search.value.trim()&&!license.value){
     if(!$('#transfers'))result.innerHTML=queueSettings()
     const rows=items=>items.map(t=>
-    `<div class="panel"><div class="row"><b>${t.app.name}</b><small>${mib(t.bytes)} / ${mib(t.total)}</small><progress value="${t.bytes}" max="${t.total}"></progress><small>${t.busy?mib(t.speed)+'/с'+(t.speed>1024?' · ~'+Math.ceil((t.total-t.bytes)/t.speed)+' с':''):''}</small>${t.error&&t.file===t.app.windows_x64?.file?action(t.app):queueButtons(t)}</div><p>${escapeText(t.error||t.done||(t.state==='source'?'Скачивание исходного кода':t.state==='paused'?'Пауза':t.busy?'Скачивание':'Ожидание'))}</p>${github(t.app)}</div>`
+    `<div class="panel"><div class="row"><b>${t.app.name}</b><small>${mib(t.bytes)} / ${mib(t.total)}</small><progress value="${t.bytes}" max="${t.total}"></progress><small>${t.busy?mib(t.speed)+tr('perSecond')+(t.speed>1024?' · ~'+Math.ceil((t.total-t.bytes)/t.speed)+" "+tr('seconds'):''):''}</small>${t.error&&t.file===t.app.windows_x64?.file?action(t.app):queueButtons(t)}</div><p>${escapeText(taskMessage(t)||(t.state==='source'?tr('fetchingSource'):t.state==='paused'?tr('pause'):t.busy?tr('downloading'):tr('waiting')))}</p>${github(t.app)}</div>`
     ).join('')
-    $('#transfers').innerHTML=(rows(list)||heading('Очередь пуста'))+
-      (paused.length?heading('На паузе · '+paused.length)+rows(paused):'')+
-      (history.length?heading('История · '+history.length)+rows(history):'')
+    $('#transfers').innerHTML=(rows(list)||heading(tr('noJobs')))+
+      (paused.length?heading(tr('paused')+" · "+paused.length)+rows(paused):'')+
+      (history.length?heading(tr('history')+" · "+history.length)+rows(history):'')
   }
 }
 document.addEventListener('click',e=>{
@@ -264,9 +298,9 @@ document.addEventListener('click',e=>{
   if(cmd==='pack')return pack()
   if(cmd==='install-set')return installSet()
   if(cmd==='batch'){const items=selected();dlg.close();if(items.length)enqueue(items);return}
-  if(cmd==='refresh-models')return refreshModels()
+  if(cmd==='refresh-models')return refreshModels(true)
   if(['github','store','official','folder','models','license','secondLicense','source'].includes(cmd)){
-    if(api){e.preventDefault();api.core.invoke('visit',{id:id||'',kind:cmd}).catch(err=>alert(err))}
+    if(api){e.preventDefault();api.core.invoke('visit',{id:id||'',kind:cmd}).catch(err=>alert(localMessage(String(err))))}
     return
   }
   dlg.close()
@@ -280,14 +314,18 @@ document.addEventListener('click',e=>{
 $('#collapse').innerHTML=icon('side')
 $('#collapse').onclick=()=>$('#shell').classList.toggle('narrow')
 document.onkeydown=e=>{if(e.ctrlKey&&e.code==='KeyK'){e.preventDefault();search.focus()}}
-search.oninput=()=>{clearTimeout(timer);timer=setTimeout(render,160)}
+search.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{$('main').scrollTop=0;render()},50)}
 license.onchange=render
 async function init(){
   const media=matchMedia('(prefers-color-scheme: light)')
   const theme=()=>document.body.classList.toggle('light',media.matches)
   theme();media.addEventListener('change',theme)
-  profiles=await (await fetch('profiles.json')).json()
-  const data=(api&&await api.core.invoke('snapshot'))||await (await fetch('catalog.json')).json()
+  const [roles,data]=await Promise.all([
+    fetch('profiles.json').then(r=>r.json()),
+    (async()=>api&&await api.core.invoke('snapshot')||fetch('catalog.json').then(r=>r.json()))(),
+    refreshInventory(false),initLanguages()
+  ])
+  originalRoles=roles
   if(!data.target){
    for(const a of data.apps){
     const p=a.windows_v11
@@ -299,8 +337,7 @@ async function init(){
    }
   }
   applyCatalog(data)
-  await refreshInventory(false)
   render()
-  if(api){limit=await api.core.invoke("parallelism",{limit:null}).catch(()=>4)||4;monitor();pollJobs(true);setInterval(()=>pollJobs(),800);synchronize();checkLauncher();setInterval(()=>{synchronize();checkLauncher()},6*3600000)}
+  if(api){limit=await api.core.invoke("parallelism",{limit:null}).catch(()=>4)||4;monitor();pollJobs(true);scheduleJobs();synchronize();checkLauncher();setInterval(()=>{synchronize();checkLauncher()},6*3600000)}
 }
-init().catch(err=>result.textContent=String(err))
+init().catch(err=>result.textContent=localMessage(String(err)))

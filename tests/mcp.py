@@ -14,7 +14,13 @@ calls = [
     ("tools/call", {"name":"get_app","arguments":{"id":"screentogif"}}),
     ("tools/call", {"name":"install_app","arguments":{"id":"soundcraft","enabled":True}}),
     ("tools/call", {"name":"list_installed","arguments":{}}),
+    ("tools/call", {"name":"get_app","arguments":{"id":"gridcraft","language":"en"}}),
 ]
+languages = json.loads(Path("ui/locales/languages.json").read_text(encoding="utf-8"))
+offset = len(calls)
+for code in languages:
+    for name,args in [("get_app",{}),("get_app",{"id":"files"}),("list_professions",{}),("get_app",{"id":"unknown-id"})]:
+        calls.append(("tools/call", {"name":name,"arguments":{"language":code,**args}}))
 messages=[]
 for i,(method,params) in enumerate(calls):
     req={"jsonrpc":"2.0","method":method,"params":params}
@@ -32,6 +38,16 @@ assert len(answers[2]["tools"])>=7
 assert payload(3)[0]["id"]=="gridcraft"
 assert payload(4)["level"]=="Senior" and len(payload(4)["apps"])==3
 assert answers[5]["isError"] and answers[7]["isError"]
+assert payload(9)["description"]=="Spreadsheets"
 assert payload(6)["license"]=="MS-PL"
 assert "managed" in payload(8)
-print("MCP stdio checks passed")
+for index,code in enumerate(languages):
+    directory = Path("ui/locales") / code
+    labels = json.loads((directory / "messages.json").read_text(encoding="utf-8"))
+    catalog = json.loads((directory / "catalog.json").read_text(encoding="utf-8"))
+    start = offset + 4*index
+    assert answers[start]["content"][0]["text"] == labels["requiredValue"]+" · id",code
+    assert payload(start+1)["description"] == catalog["app_files"],code
+    assert payload(start+2)[0]["name"] == catalog["profession_editor"],code
+    assert answers[start+3]["content"][0]["text"] == labels["unknown_application"],code
+print("MCP stdio checks passed",len(languages),"languages")

@@ -39,7 +39,7 @@ small{font-size:12px}
 .title button{color:var(--teal);font-size:13px}
 .hero,.tile{position:relative;overflow:hidden;border-radius:18px;color:white;isolation:isolate;background:#113443;cursor:pointer}
 .hero{padding:27px 3%;margin-top:16px}
-.hero canvas,.tile canvas,.hero:after,.tile:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero .pic,.tile canvas,.hero:after,.tile:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .hero:after,.tile:after{content:'';background:linear-gradient(90deg,#061925f7,#0d2136b0 38%,transparent 73%);z-index:-1}
 .hero h1{font-size:clamp(28px,2.6vw,42px);margin:10px 0 6px}
 .hero p,.tile p{color:#e0e7f2}
@@ -116,10 +116,10 @@ aside{padding:0 7px}
 .row{gap:7px}
 }
 nav button:focus-visible,button:focus-visible{outline:2px solid var(--teal)}
-.hero canvas{object-fit:cover;object-position:center 45%}
+.hero .pic{object-fit:cover;object-position:center 45%}
 .split .hero h1{font-size:clamp(22px,2.1vw,32px)}
 .split .hero:after{background:linear-gradient(90deg,#1d153ce8,#16152e55)}
-.hero:not(.split .hero) canvas{object-fit:fill}
+.hero:not(.split .hero) .pic{object-fit:fill}
 dialog .tile{padding:14px}
 dialog .tile h2{font-size:18px}
 dialog .bento{grid-template-columns:repeat(3,1fr)}
@@ -156,9 +156,9 @@ main{background:radial-gradient(ellipse at 30% 11%,#154c553d,transparent 55%),ra
 .hero .label{font-size:11px;text-shadow:0 0 15px #41ffe576}
 
 .hero p{font-size:15px}
-.hero canvas,.card canvas,.tile canvas{transition:transform .35s ease}
+.hero .pic,.card .pic,.tile canvas{transition:transform .35s ease}
 
-.hero:hover canvas,.tile:hover canvas{transform:scale(1.035)}
+.hero:hover .pic,.tile:hover canvas{transform:scale(1.035)}
 
 .card,.panel,.mini button{background:linear-gradient(140deg,#203041,#1b222f 80%);box-shadow:0 9px 16px #02061644,inset 0 1px #ffffff08;border-color:#c1def420}
 
@@ -167,7 +167,7 @@ main{background:radial-gradient(ellipse at 30% 11%,#154c553d,transparent 55%),ra
 
 .card:hover{transform:translateY(-5px);border-color:#64f9ea;box-shadow:0 16px 27px #02091680,0 0 25px #23dfcd3d}
 
-.card:hover canvas{transform:scale(1.06)}
+.card:hover .pic{transform:scale(1.06)}
 
 .card .info{padding:16px 18px}
 .info p{font-size:14px;color:#c5d1e1}
@@ -239,4 +239,29 @@ details{margin:18px 0}
 summary{cursor:pointer;color:var(--teal)}
 body.light .info p{color:#40526a}
 body.light .search kbd{color:#40526a}
+
+
+.card .pic{height:auto;aspect-ratio:2.28;object-fit:fill}
+.card{transition:transform .22s,border-color .22s,box-shadow .22s}
+@media (prefers-reduced-motion:reduce){.card,.card .pic,.hero .pic,button{transition:none}}
+
+.library-row{content-visibility:auto;contain-intrinsic-block-size:auto 230px}
+.card .info{content-visibility:auto;contain-intrinsic-block-size:auto 196px}
+#language-panel{width:420px;max-height:80vh;padding:20px}
+#language-panel input{background:var(--bg);border:1px solid var(--line);border-radius:10px;width:100%;margin:12px 0;padding:12px}
+.languages{max-height:50vh;overflow:auto}
+.languages button{width:100%;justify-content:start;padding:12px}
+.languages [aria-pressed=true]{color:var(--teal);background:var(--tint)}
+#language{white-space:nowrap}
+aside button span{overflow-wrap:anywhere;text-align:start}
+header .search{min-width:100px}
+header .search input{min-width:0}
+header button,header a{flex-shrink:0}
+.info .row,.manage .row,.panel .row,.title{flex-wrap:wrap}
+.info h3,.panel,.hero,.card button{overflow-wrap:anywhere}
+[dir=rtl] .push{margin-left:0;margin-right:auto}
+[dir=rtl] .hero .pic,[dir=rtl] .hero:after{scale:-1 1}
+[dir=rtl] .hero .ico{scale:-1 1}
+[dir=rtl] .languages button{direction:ltr}
+[dir=rtl] .stats,[dir=rtl] .manage small{unicode-bidi:plaintext}
 

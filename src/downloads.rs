@@ -41,7 +41,7 @@ fn persist(file: &Path, pref: &Settings) -> R<()> {
 pub fn set_downloads(action: String, enabled: bool) -> R<bool> {
     let new_folder = if action == "pick" {
         let Some(dir) = rfd::FileDialog::new()
-            .set_title("Папка загрузок и готовых пакетов")
+            .set_title(languages::label("downloads_and_existing_packages"))
             .set_directory(library::downloads()?)
             .pick_folder()
         else {
@@ -209,18 +209,18 @@ mod tests {
     #[test]
     fn existing_packages_still_require_hash() {
         let tmp = tempfile::tempdir().unwrap();
-        let mut p = lookup("wordcraft").unwrap().windows_x64.unwrap();
+        let mut p = lookup("rclone").unwrap().windows_x64.unwrap();
         p.bytes = 3;
         let path = tmp.path().join(&p.file);
         fs::write(&path, b"bad").unwrap();
-        assert_eq!(candidate(tmp.path(), "wordcraft", &p), Some(path.clone()));
+        assert_eq!(candidate(tmp.path(), "rclone", &p), Some(path.clone()));
         assert!(check_file(&path, &p).is_err());
         p.sha256 = format!("{:x}", Sha256::digest(b"abc"));
-        let dir = tmp.path().join("wordcraft");
+        let dir = tmp.path().join("rclone");
         fs::create_dir(&dir).unwrap();
         let nested = dir.join(&p.file);
         fs::write(&nested, b"abc").unwrap();
-        assert_eq!(candidate(tmp.path(), "wordcraft", &p), Some(nested.clone()));
+        assert_eq!(candidate(tmp.path(), "rclone", &p), Some(nested.clone()));
         check_file(&nested, &p).unwrap();
     }
     #[test]

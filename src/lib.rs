@@ -197,12 +197,15 @@ async fn transfer(id: &str, dir: PathBuf, progress: impl Fn(u64)) -> Result<Stri
     fetch(&entry, p, dir, progress).await
 }
 mod downloads;
+mod languages;
 mod queue;
 mod store;
 use queue::fetch;
 #[tauri::command]
-fn jobs() -> Result<Vec<serde_json::Value>, String> {
-    queue::jobs()
+async fn jobs() -> Result<Vec<serde_json::Value>, String> {
+    tauri::async_runtime::spawn_blocking(queue::jobs)
+        .await
+        .map_err(|e| e.to_string())?
 }
 #[tauri::command]
 fn control_job(id: String, action: String) -> Result<(), String> {
@@ -326,6 +329,7 @@ pub fn run() {
             control_job,
             inventory,
             library::choose_library,
+            languages::set_language,
             downloads::set_downloads,
             downloads::get_source,
             downloads::cached_packages,

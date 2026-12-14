@@ -12,11 +12,11 @@ Our goal is to make professional software accessible to everyone, regardless of 
 >
 > Rest in peace, legend — Radik Nizamutdinov.
 
-## Desktop 1.1.2
+## Desktop 1.2.0
 
-[Download 1.1.2](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.1.2) · [1.1.0 verification in Russian](docs/verification-1.1.ru.md) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
+[Download 1.2.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.2.0) · [1.1.0 verification in Russian](docs/verification-1.1.ru.md) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
 
-Find alternatives by product name or task. Select a role and experience level to build a toolkit. The interface is currently in Russian.
+Find alternatives by product name or task. Select a role and experience level to build a toolkit. Choose from 15 interface languages using the globe button. The selection is saved and takes effect immediately, even in an open app card.
 
 ![Home in graphite](docs/screenshots/home.png)
 
@@ -42,7 +42,7 @@ Build with Rust MSVC, Visual Studio C++ Build Tools, and WebView2 using `cargo b
 | macOS Intel | x64.dmg |
 | macOS Apple Silicon | aarch64.dmg |
 
-Check your download against SHA256SUMS in the release. Run `python scripts/verify_release.py v1.1.2` with Python 3.11+ to download and verify all seven packages. The catalog signature authenticates the catalog only. The installers lack commercial code signing and Apple notarization. Your system may block installation.
+Check your download against SHA256SUMS in the release. Run `python scripts/verify_release.py v1.2.0` with Python 3.11+ to download and verify all seven packages. The catalog signature authenticates the catalog only. The installers lack commercial code signing and Apple notarization. Your system may block installation.
 
 ## Local MCP server
 
@@ -57,6 +57,8 @@ Point your client to the installed `chekakcraft-mcp` executable, with the `.exe`
 - **Connect a local AI agent through MCP.** Let it find and download compatible builds. Automatic installation requires prior approval for each app.
 
 The catalog uses GitHub Releases and verified official project sources. Each application has its own license. The [MIT license](LICENSE) covers CheKakCraft.
+
+[Editing official translations](docs/TRANSLATING.md) (Russian)
 
 ## Developer and support
 
