@@ -13,7 +13,7 @@
 
 ## Настольное приложение 1.1.0
 
-[Скачать 1.1.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.1.0) · [Проверки 1.0.0](docs/verification.ru.md) · [Каталог](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Библиотека и MCP](docs/library-mcp.ru.md)
+[Скачать 1.1.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.1.0) · [Проверки 1.1.0](docs/verification-1.1.ru.md) · [Каталог](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Библиотека и MCP](docs/library-mcp.ru.md)
 
 Ищите альтернативы по названию привычной программы или по задаче. Выберите профессию и уровень навыков, затем отметьте нужные инструменты.
 

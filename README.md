@@ -14,7 +14,7 @@ Our goal is to make professional software accessible to everyone, regardless of 
 
 ## Desktop 1.1.0
 
-[Download 1.1.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.1.0) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
+[Download 1.1.0](https://github.com/KosenkovPro/CheKakCraft/releases/tag/v1.1.0) · [1.1.0 verification in Russian](docs/verification-1.1.ru.md) · [Catalog](https://github.com/KosenkovPro/CheKakCraftCatalog) · [Library and MCP guide in Russian](docs/library-mcp.ru.md)
 
 Find alternatives by product name or task. Select a role and experience level to build a toolkit. The interface is currently in Russian.
 
