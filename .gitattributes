@@ -1,0 +1,3 @@
+src/catalog.pub binary
+ui/catalog.json text eol=lf
+scripts/PKGBUILD text eol=lf

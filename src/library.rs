@@ -1,0 +1,809 @@
+use super::*;
+use serde::Serialize;
+use std::{collections::BTreeMap, fs, path::Path};
+pub type ResultOf<T> = Result<T, String>;
+fn err(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+#[derive(Default, Serialize, Deserialize, Clone)]
+pub struct State {
+    pub current: Option<Installed>,
+    previous: Option<Installed>,
+    #[serde(default)]
+    archived: Option<Installed>,
+    #[serde(default)]
+    location: Option<PathBuf>,
+    pub auto: bool,
+    pub agent: bool,
+    pub pinned: bool,
+}
+#[derive(Serialize, Deserialize, Clone)]
+pub struct Installed {
+    pub tag: String,
+    folder: String,
+    executable: PathBuf,
+    hash: String,
+}
+pub fn root() -> ResultOf<PathBuf> {
+    Ok(dirs::data_local_dir()
+        .ok_or("Недоступен профиль пользователя")?
+        .join("CheKakCraft")
+        .join("Library"))
+}
+pub fn downloads() -> ResultOf<PathBuf> {
+    Ok(dirs::download_dir()
+        .ok_or("Нет папки загрузок")?
+        .join("CheKakCraft"))
+}
+fn lock(dir: &Path) -> ResultOf<fs::File> {
+    fs::create_dir_all(dir).map_err(err)?;
+    let f = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(dir.join(".lock"))
+        .map_err(err)?;
+    f.try_lock().map_err(|_| "Операция уже выполняется")?;
+    Ok(f)
+}
+fn state(dir: &Path) -> ResultOf<State> {
+    let file = dir.join("state.json");
+    if !file.try_exists().map_err(err)? {
+        return Ok(State::default());
+    }
+    serde_json::from_slice(&fs::read(file).map_err(err)?).map_err(err)
+}
+fn save(dir: &Path, data: &State) -> ResultOf<()> {
+    let mut tmp = tempfile::NamedTempFile::new_in(dir).map_err(err)?;
+    serde_json::to_writer_pretty(&mut tmp, data).map_err(err)?;
+    tmp.as_file().sync_all().map_err(err)?;
+    tmp.persist(dir.join("state.json")).map_err(err)?;
+    Ok(())
+}
+fn storage(dir: &Path, s: &State) -> PathBuf {
+    s.location.as_deref().unwrap_or(dir).to_path_buf()
+}
+fn executable(dir: &Path, info: &Installed, entry: &App) -> ResultOf<PathBuf> {
+    let path = dir
+        .join(&info.folder)
+        .join(&info.executable)
+        .canonicalize()
+        .map_err(err)?;
+    if !path.starts_with(dir.canonicalize().map_err(err)?)
+        || !path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .eq_ignore_ascii_case(
+                &entry
+                    .exe
+                    .as_deref()
+                    .ok_or("Нет EXE")?
+                    .replace("{tag}", &info.tag),
+            )
+    {
+        return Err("Неожиданный путь запуска".into());
+    }
+    Ok(path)
+}
+fn hash(path: &Path) -> ResultOf<String> {
+    let mut h = Sha256::new();
+    std::io::copy(&mut fs::File::open(path).map_err(err)?, &mut h).map_err(err)?;
+    Ok(format!("{:x}", h.finalize()))
+}
+fn extract(file: fs::File, folder: &Path, exe: &str, name: &str) -> ResultOf<PathBuf> {
+    if name.ends_with(".zip") {
+        return unpack(file, folder, exe);
+    }
+    let mut found = None;
+    let mut left = 12u64 << 30;
+    let mut count = 0;
+    let mut save =
+        |rel: &Path, is_dir: bool, size: u64, input: &mut dyn std::io::Read| -> ResultOf<()> {
+            count += 1;
+            if count > 100000
+                || rel.to_string_lossy().contains(':')
+                || rel.components().any(|c| {
+                    !matches!(
+                        c,
+                        std::path::Component::Normal(_) | std::path::Component::CurDir
+                    )
+                })
+            {
+                return Err("Недопустимый путь".into());
+            }
+            let dest = folder.join(rel);
+            if is_dir {
+                return fs::create_dir_all(dest).map_err(err);
+            }
+            left = left.checked_sub(size).ok_or("Превышен размер")?;
+            fs::create_dir_all(dest.parent().ok_or("Нет папки")?).map_err(err)?;
+            let mut out = fs::File::create_new(dest).map_err(err)?;
+            if std::io::copy(&mut std::io::Read::take(input, size + 1), &mut out).map_err(err)?
+                != size
+            {
+                return Err("Ошибка размера".into());
+            }
+            if rel
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .eq_ignore_ascii_case(exe)
+                && found.replace(rel.to_owned()).is_some()
+            {
+                return Err("Неоднозначный файл".into());
+            }
+            Ok(())
+        };
+    if name.ends_with(".7z") {
+        let mut ar = sevenz_rust2::ArchiveReader::new_with_memory_limit(
+            file,
+            sevenz_rust2::Password::empty(),
+            524288,
+        )
+        .map_err(err)?;
+        ar.for_each_entries(|e, r| {
+            save(Path::new(e.name()), e.is_directory(), e.size(), r)
+                .map_err(|e| sevenz_rust2::Error::Other(e.into()))?;
+            Ok(true)
+        })
+        .map_err(err)?;
+    } else if name.ends_with(".tar.gz") {
+        let mut ar = tar::Archive::new(flate2::read::GzDecoder::new(file));
+        for e in ar.entries().map_err(err)? {
+            let mut e = e.map_err(err)?;
+            let kind = e.header().entry_type();
+            if kind.is_symlink() || kind.is_hard_link() {
+                continue;
+            }
+            if !kind.is_file() && !kind.is_dir() {
+                return Err("Недопустимый тип файла".into());
+            }
+            save(
+                &e.path().map_err(err)?.into_owned(),
+                kind.is_dir(),
+                e.size(),
+                &mut e,
+            )?;
+        }
+    } else {
+        return Err("Формат не поддерживается".into());
+    }
+    validate(folder, found.ok_or("Нет исполняемого файла")?)
+}
+fn unpack(file: fs::File, folder: &Path, exe: &str) -> ResultOf<PathBuf> {
+    use std::io::Read;
+    let mut archive = zip::ZipArchive::new(file).map_err(err)?;
+    if archive.len() > 100_000 {
+        return Err("Слишком много файлов".into());
+    }
+    let mut remaining = 12_u64 * 1024 * 1024 * 1024;
+    let mut found = None;
+    for i in 0..archive.len() {
+        let mut item = archive.by_index(i).map_err(err)?;
+        let rel = item.enclosed_name().ok_or("Некорректный путь в архиве")?;
+        if item.is_symlink()
+            || item.name().contains(':')
+            || rel.components().any(|c| {
+                !matches!(
+                    c,
+                    std::path::Component::Normal(_) | std::path::Component::CurDir
+                )
+            })
+        {
+            return Err("Недопустимый элемент ZIP".into());
+        }
+        let dest = folder.join(&rel);
+        if item.is_dir() {
+            fs::create_dir_all(dest).map_err(err)?;
+            continue;
+        }
+        let size = item.size();
+        remaining = remaining
+            .checked_sub(size)
+            .ok_or("Превышен размер распаковки")?;
+        fs::create_dir_all(dest.parent().ok_or("Нет папки")?).map_err(err)?;
+        let mut out = fs::File::create_new(&dest).map_err(err)?;
+        if std::io::copy(&mut item.by_ref().take(size + 1), &mut out).map_err(err)? != size {
+            return Err("Неполный файл".into());
+        }
+        if rel
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .eq_ignore_ascii_case(exe)
+        {
+            if found.is_some() {
+                return Err("Несколько совпадений EXE".into());
+            }
+            found = Some(rel.to_path_buf());
+        }
+    }
+    let path = found.ok_or("В архиве отсутствует ожидаемый EXE")?;
+    validate(folder, path)
+}
+fn validate(folder: &Path, path: PathBuf) -> ResultOf<PathBuf> {
+    use std::io::Read;
+    let mut f = fs::File::open(folder.join(&path)).map_err(err)?;
+    let mut header = [0; 64];
+    f.read_exact(&mut header).map_err(err)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        #[cfg(target_os = "linux")]
+        if &header[..5] != b"\x7fELF\x02" || header[18] != 62 {
+            return Err("Ожидался ELF x64".into());
+        }
+        #[cfg(target_os = "macos")]
+        if !matches!(&header[..4], b"\xcf\xfa\xed\xfe" | b"\xca\xfe\xba\xbe") {
+            return Err("Ожидался Mach-O".into());
+        }
+        f.set_permissions(fs::Permissions::from_mode(0o755))
+            .map_err(err)?;
+    }
+    #[cfg(windows)]
+    {
+        use std::io::{Seek, SeekFrom};
+        f.seek(SeekFrom::Start(
+            u32::from_le_bytes(header[60..].try_into().unwrap()) as u64,
+        ))
+        .map_err(err)?;
+        let mut pe = [0; 6];
+        f.read_exact(&mut pe).map_err(err)?;
+        if &header[..2] != b"MZ" || !matches!(&pe, b"PE\0\0\x64\x86" | b"PE\0\0\x4c\x01") {
+            return Err("Нет совместимого EXE Windows x64/x86".into());
+        }
+    }
+    Ok(path)
+}
+#[cfg(unix)]
+fn running(name: &str) -> ResultOf<bool> {
+    let ps = std::process::Command::new("ps")
+        .args(["-A", "-o", "comm="])
+        .output()
+        .map_err(err)?;
+    if !ps.status.success() {
+        return Err("Не удалось проверить процессы".into());
+    }
+    Ok(String::from_utf8_lossy(&ps.stdout).lines().any(|line| {
+        Path::new(line.trim())
+            .file_name()
+            .is_some_and(|n| n == name)
+    }))
+}
+#[cfg(windows)]
+fn running(name: &str) -> ResultOf<bool> {
+    use windows_sys::Win32::{
+        Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
+        System::Diagnostics::ToolHelp::*,
+    };
+    // Only the image name is needed. A matching process in another folder also postpones updates.
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE {
+            return Err("Не удалось проверить запущенные приложения".into());
+        }
+        let mut p: PROCESSENTRY32W = std::mem::zeroed();
+        p.dwSize = std::mem::size_of_val(&p) as u32;
+        let mut next = Process32FirstW(snap, &mut p);
+        if next == 0 {
+            CloseHandle(snap);
+            return Err("Нет списка процессов".into());
+        }
+        while next != 0 {
+            let end = p
+                .szExeFile
+                .iter()
+                .position(|&x| x == 0)
+                .unwrap_or(p.szExeFile.len());
+            if String::from_utf16_lossy(&p.szExeFile[..end]).eq_ignore_ascii_case(name) {
+                CloseHandle(snap);
+                return Ok(true);
+            }
+            next = Process32NextW(snap, &mut p);
+        }
+        CloseHandle(snap);
+    }
+    Ok(false)
+}
+fn activate(dir: &Path, entry: &App, p: &Package, archive: &Path, mut s: State) -> ResultOf<State> {
+    let exe = &entry
+        .exe
+        .as_deref()
+        .ok_or("Не поддерживается")?
+        .replace("{tag}", &p.tag);
+    let data = storage(dir, &s);
+    fs::create_dir_all(&data).map_err(err)?;
+    let staging = tempfile::Builder::new()
+        .prefix("release-")
+        .tempdir_in(&data)
+        .map_err(err)?;
+    let rel = extract(check_file(archive, p)?, staging.path(), exe, &p.file)?;
+    if s.current.is_some()
+        && running(
+            &entry
+                .exe
+                .as_deref()
+                .unwrap()
+                .replace("{tag}", &s.current.as_ref().unwrap().tag),
+        )?
+    {
+        return Err("Ожидает закрытия".into());
+    }
+    let current = Installed {
+        folder: staging.path().file_name().unwrap().to_string_lossy().into(),
+        hash: hash(&staging.path().join(&rel))?,
+        tag: p.tag.clone(),
+        executable: rel,
+    };
+    s.previous = s.current.replace(current);
+    save(dir, &s)?;
+    let _ = staging.keep();
+    Ok(s)
+}
+async fn verify_terms(a: &App, tag: &str) -> ResultOf<()> {
+    let expected = a.license_sha.as_ref().ok_or("Не проверена лицензия")?;
+    let filename = a
+        .license_url
+        .rsplit('/')
+        .next()
+        .ok_or("Нет файла лицензии")?;
+    let uri = format!(
+        "https://raw.githubusercontent.com/{}/{}/{}",
+        a.github, tag, filename
+    );
+    let response = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(err)?
+        .get(uri)
+        .send()
+        .await
+        .map_err(err)?
+        .error_for_status()
+        .map_err(err)?;
+    let bytes = response.bytes().await.map_err(err)?;
+    if format!("{:x}", Sha256::digest(&bytes)) != *expected {
+        return Err(
+            "Файл лицензии изменился. Обновление отложено до повторной проверки каталога.".into(),
+        );
+    }
+    Ok(())
+}
+fn version(tag: &str) -> Option<[u32; 4]> {
+    let n = tag.strip_prefix('v').unwrap_or(tag);
+    let n = n.strip_suffix("-stable").unwrap_or(n);
+    let mut parts = [0; 4];
+    for (i, t) in n.split('.').enumerate() {
+        if !t.bytes().all(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        *parts.get_mut(i)? = t.parse().ok()?
+    }
+    Some(parts)
+}
+pub(super) fn number(tag: &str) -> ResultOf<[u32; 4]> {
+    version(tag).ok_or_else(|| "Нужна ручная проверка формата версии".into())
+}
+fn choose(entry: &App, current: &str, release: &serde_json::Value) -> ResultOf<Option<Package>> {
+    let base = entry.windows_x64.as_ref().ok_or("Нет сборки для ОС")?;
+    if release["draft"] != false || release["prerelease"] != false {
+        return Err("Нет стабильного релиза".into());
+    }
+    let tag = release["tag_name"].as_str().ok_or("Нет версии")?;
+    if current == tag || number(tag)? <= number(current)? {
+        return Ok(None);
+    }
+    let name = base.file.replace(
+        base.tag.trim_start_matches('v'),
+        tag.trim_start_matches('v'),
+    );
+    let assets = release["assets"].as_array().ok_or("Нет файлов")?;
+    let file = assets
+        .iter()
+        .find(|f| f["name"] == name)
+        .ok_or("Нет совпадающей сборки")?;
+    let sha = file["digest"]
+        .as_str()
+        .and_then(|s| s.strip_prefix("sha256:"))
+        .filter(|s| s.len() == 64 && s.bytes().all(|x| x.is_ascii_hexdigit()))
+        .ok_or("Нет SHA-256")?;
+    let package = Package {
+        file: name,
+        tag: tag.into(),
+        bytes: file["size"]
+            .as_u64()
+            .filter(|n| *n > 0)
+            .ok_or("Нет размера")?,
+        sha256: sha.to_lowercase(),
+    };
+    if file["browser_download_url"] != url(&entry.github, &package)? {
+        return Err("Источник релиза изменился".into());
+    }
+    Ok(Some(package))
+}
+async fn latest(entry: &App, current: &str) -> ResultOf<Option<Package>> {
+    if let Some(base) = &entry.windows_x64 {
+        if number(&base.tag)? > number(current)? {
+            return Ok(Some(base.clone()));
+        }
+    }
+    let response = reqwest::Client::builder()
+        .user_agent("CheKakCraft")
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(err)?
+        .get(format!(
+            "https://api.github.com/repos/{}/releases/latest",
+            entry.github
+        ))
+        .send()
+        .await
+        .map_err(err)?
+        .error_for_status()
+        .map_err(err)?;
+    choose(entry, current, &response.json().await.map_err(err)?)
+}
+pub fn states() -> ResultOf<BTreeMap<String, State>> {
+    let root = root()?;
+    let mut items = BTreeMap::new();
+    for a in catalog().apps {
+        let dir = root.join(&a.id);
+        if dir.join("state.json").exists() {
+            items.insert(a.id, state(&dir)?);
+        }
+    }
+    Ok(items)
+}
+#[cfg(unix)]
+pub fn external() -> BTreeMap<String, String> {
+    BTreeMap::new()
+}
+#[cfg(windows)]
+pub fn external() -> BTreeMap<String, String> {
+    use winreg::{enums::*, RegKey};
+    let mut out = BTreeMap::new();
+    let apps = catalog().apps;
+    for hive in [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE] {
+        for wow in [KEY_WOW64_32KEY, KEY_WOW64_64KEY] {
+            let Ok(keys) = RegKey::predef(hive).open_subkey_with_flags(
+                r"Software\Microsoft\Windows\CurrentVersion\Uninstall",
+                KEY_READ | wow,
+            ) else {
+                continue;
+            };
+            for key in keys.enum_keys().flatten() {
+                let Ok(k) = keys.open_subkey(&key) else {
+                    continue;
+                };
+                let Ok(name) = k.get_value::<String, _>("DisplayName") else {
+                    continue;
+                };
+                let Ok(v) = k.get_value::<String, _>("DisplayVersion") else {
+                    continue;
+                };
+                let name = name.to_lowercase();
+                if let Some(app) = apps
+                    .iter()
+                    .filter(|a| a.name.len() > 2)
+                    .filter(|a| {
+                        name.strip_prefix(&a.name.to_lowercase())
+                            .is_some_and(|tail| {
+                                tail.is_empty()
+                                    || tail.starts_with(" (")
+                                    || tail.starts_with(' ')
+                                        && tail.trim().starts_with(|c: char| c.is_ascii_digit())
+                            })
+                    })
+                    .max_by_key(|a| a.name.len())
+                {
+                    out.insert(app.id.clone(), v);
+                }
+            }
+        }
+    }
+    out
+}
+pub async fn operate(id: &str, action: &str, enabled: bool) -> ResultOf<String> {
+    let a = lookup(id)?;
+    operate_in(&a, action, enabled, &root()?, &downloads()?).await
+}
+async fn operate_in(
+    a: &App,
+    action: &str,
+    enabled: bool,
+    root: &Path,
+    downloads: &Path,
+) -> ResultOf<String> {
+    let id = a.id.as_str();
+    let exe = a.exe.as_deref().ok_or("Нет правила portable")?;
+    let dir = root.join(id);
+    if action == "agent_install" && !state(&dir)?.agent {
+        return Err("Требуется разрешение пользователя в CheKakCraft".into());
+    }
+    let _guard = lock(&dir)?;
+    let mut s = state(&dir)?;
+    if action == "restore" {
+        let archived = s.archived.as_ref().ok_or("Нет архива")?;
+        executable(&storage(&dir, &s), archived, a)?;
+        s.current = s.archived.take();
+        save(&dir, &s)?;
+        return Ok("Восстановлено".into());
+    }
+    if action == "location" {
+        if s.current.is_some() || s.archived.is_some() {
+            return Err("Папка уже выбрана".into());
+        }
+        let Some(base) = rfd::FileDialog::new()
+            .set_title("Расположение библиотеки CheKakCraft")
+            .pick_folder()
+        else {
+            return Ok("Без изменений".into());
+        };
+        s.location = Some(base.join("CheKakCraft").join(&a.id));
+        s.agent = false;
+        save(&dir, &s)?;
+        return Ok("Папка выбрана".into());
+    }
+    if action == "agent" {
+        s.agent = enabled;
+        save(&dir, &s)?;
+        return Ok("Сохранено".into());
+    }
+    if action == "install" || action == "agent_install" {
+        if s.archived.is_some() {
+            return Err("Сначала восстановите программу в библиотеке".into());
+        }
+        if action == "agent_install" && !s.agent {
+            return Err("Требуется разрешение пользователя в CheKakCraft".into());
+        }
+        if s.current.is_some() {
+            return Ok("Уже установлено".into());
+        }
+        let p = a.windows_x64.as_ref().ok_or("Нет архива")?;
+        let file = fetch(a, p, downloads.to_path_buf(), |_| {}).await?;
+        activate(&dir, &a, p, Path::new(&file), s)?;
+        return Ok(format!("Установлено {}", p.tag));
+    }
+    let cur = s.current.as_ref().ok_or("Нет установки")?;
+    let exe = &exe.replace("{tag}", &cur.tag);
+    match action {
+        "archive" => {
+            if running(exe)? {
+                return Err("Сначала закройте приложение".into());
+            }
+            s.archived = s.current.take();
+            s.auto = false;
+            s.agent = false;
+        }
+        "launch" | "folder" | "probe" => {
+            let path = executable(&storage(&dir, &s), cur, a)?;
+            if action == "folder" {
+                open::that(path.parent().unwrap()).map_err(err)?;
+            } else {
+                if hash(&path)? != cur.hash {
+                    return Err("EXE изменился с момента установки".into());
+                }
+                let mut cmd = std::process::Command::new(&path);
+                if id == "obs-studio" {
+                    cmd.arg("--portable");
+                }
+                #[cfg(test)]
+                if action == "probe" {
+                    #[cfg(windows)]
+                    {
+                        use std::os::windows::process::CommandExt;
+                        cmd.creation_flags(0x08000000);
+                    }
+                    let out = cmd
+                        .current_dir(path.parent().unwrap())
+                        .arg(if id == "rclone" {
+                            "version"
+                        } else {
+                            "--version"
+                        })
+                        .output()
+                        .map_err(err)?;
+                    if !out.status.success() {
+                        return Err(format!("Exit {}", out.status));
+                    }
+                    return Ok(String::from_utf8_lossy(&out.stdout)
+                        .lines()
+                        .next()
+                        .unwrap_or("")
+                        .to_string());
+                }
+                #[cfg(not(test))]
+                if action == "probe" {
+                    return Err("Unknown action".into());
+                }
+                let mut child = cmd
+                    .current_dir(path.parent().unwrap())
+                    .spawn()
+                    .map_err(err)?;
+                std::thread::spawn(move || {
+                    let _ = child.wait();
+                });
+            }
+            return Ok("Открыто".into());
+        }
+        "auto" => s.auto = enabled,
+        "pin" => s.pinned = enabled,
+        "rollback" => {
+            if running(exe)? {
+                return Err("Ожидает закрытия".into());
+            }
+            executable(
+                &storage(&dir, &s),
+                s.previous.as_ref().ok_or("Нет предыдущей версии")?,
+                &a,
+            )?;
+            std::mem::swap(&mut s.current, &mut s.previous);
+            s.pinned = true;
+        }
+        "check" | "update" | "scheduled" => {
+            let Some(p) = latest(&a, &cur.tag).await? else {
+                return Ok("Актуально".into());
+            };
+            if s.pinned || action == "check" || action == "scheduled" && !s.auto {
+                return Ok(format!("Доступно {}", p.tag));
+            }
+            if running(exe)? {
+                return Err("Ожидает закрытия".into());
+            }
+            verify_terms(&a, &p.tag).await?;
+            let cache = downloads.join(&a.id).join(&p.tag);
+            let file = fetch(&a, &p, cache, |_| {}).await?;
+            activate(&dir, &a, &p, Path::new(&file), s)?;
+            return Ok(format!("Обновлено до {}", p.tag));
+        }
+        _ => return Err("Неизвестная операция".into()),
+    }
+    save(&dir, &s)?;
+    Ok("Сохранено".into())
+}
+#[cfg(all(test, windows))]
+mod tests {
+    #[test]
+    #[cfg(windows)]
+    #[ignore]
+    fn live_7z() {
+        let a = lookup("lossless-cut").unwrap();
+        let temp = tempfile::tempdir().unwrap();
+        println!(
+            "{}",
+            tauri::async_runtime::block_on(operate_in(
+                &a,
+                "install",
+                false,
+                temp.path(),
+                &PathBuf::from("target/live")
+            ))
+            .unwrap()
+        );
+    }
+    #[test]
+    #[ignore]
+    fn live_cycle() {
+        let old: BTreeMap<String, Package> =
+            serde_json::from_str(include_str!("../tests/updates.json")).unwrap();
+        for (id, p) in old {
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path().join("library");
+            let d = tmp.path().join("downloads");
+            let mut a = lookup(&id).unwrap();
+            let next = a.windows_x64.replace(p.clone()).unwrap();
+            let run = |app: &App, op: &str| {
+                let r =
+                    tauri::async_runtime::block_on(operate_in(app, op, true, &root, &d)).unwrap();
+                println!("{id} {op} {r}");
+                r
+            };
+            run(&a, "install");
+            assert!(run(&a, "probe").contains(p.tag.trim_start_matches('v')));
+            a.windows_x64 = Some(next.clone());
+            run(&a, "auto");
+            run(&a, "scheduled");
+            assert!(run(&a, "probe").contains(next.tag.trim_start_matches('v')));
+            run(&a, "rollback");
+            assert!(run(&a, "probe").contains(p.tag.trim_start_matches('v')));
+        }
+    }
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn release_policy() {
+        let a = lookup("wordcraft").unwrap();
+        let base = a.windows_x64.as_ref().unwrap();
+        let name = "wordcraft-1.10.0-windows-x64-portable.zip";
+        let mut r = json!({"tag_name":"v1.10.0","draft":false,"prerelease":false,
+          "assets":[{"name":name,"size":128,"digest":format!("sha256:{}","a".repeat(64)),
+          "browser_download_url":format!("https://github.com/storytold/wordcraft/releases/download/v1.10.0/{name}")}]});
+        assert!(choose(&a, "v1.9.9", &r).unwrap().is_some());
+        assert!(choose(&a, "v1.11.0", &r).unwrap().is_none());
+        r["prerelease"] = json!(true);
+        assert!(choose(&a, &base.tag, &r).is_err());
+        r["prerelease"] = json!(false);
+        r["assets"][0]["name"] = json!(name.replace("x64", "arm64"));
+        assert!(choose(&a, &base.tag, &r).is_err());
+        r["assets"][0]["name"] = json!(name);
+        r["assets"][0]["digest"] = Value::Null;
+        assert!(choose(&a, &base.tag, &r).is_err());
+    }
+    use serde_json::Value;
+    fn fixture(path: &Path, name: &str, tag: &str) -> Package {
+        let mut z = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        z.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        let mut bytes = [0u8; 100];
+        bytes[..2].copy_from_slice(b"MZ");
+        bytes[60] = 64;
+        bytes[64..70].copy_from_slice(b"PE\0\0\x64\x86");
+        z.write_all(&bytes).unwrap();
+        drop(z.finish().unwrap());
+        Package {
+            bytes: path.metadata().unwrap().len(),
+            file: "test.zip".into(),
+            tag: tag.into(),
+            sha256: hash(path).unwrap(),
+        }
+    }
+    #[test]
+    fn managed_lifecycle() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let mut a = lookup("soundcraft").unwrap();
+        a.exe = Some("test-chekakcraft.exe".into());
+        let zip = root.join("test.zip");
+        a.windows_x64 = Some(fixture(&zip, "app/test-chekakcraft.exe", "v1.0"));
+        let call = |action, enabled| {
+            tauri::async_runtime::block_on(operate_in(&a, action, enabled, root, root))
+        };
+        assert!(call("agent_install", false).is_err());
+        call("agent", true).unwrap();
+        call("agent_install", false).unwrap();
+        let dir = root.join(&a.id);
+        let s = state(&dir).unwrap();
+        assert_eq!(s.current.as_ref().unwrap().tag, "v1.0");
+        assert!(!s.auto);
+        let mut bad = fixture(&zip, "other.exe", "v2.0");
+        assert!(activate(&dir, &a, &bad, &zip, s.clone()).is_err());
+        bad = fixture(&zip, "../escape.exe", "v2.0");
+        assert!(activate(&dir, &a, &bad, &zip, s.clone()).is_err());
+        assert!(!dir.join("escape.exe").exists());
+        assert_eq!(state(&dir).unwrap().current.unwrap().tag, "v1.0");
+        let p = fixture(&zip, "test-chekakcraft.exe", "v2.0");
+        activate(&dir, &a, &p, &zip, s).unwrap();
+        call("rollback", false).unwrap();
+        let s = state(&dir).unwrap();
+        assert_eq!(s.current.unwrap().tag, "v1.0");
+        assert!(s.pinned);
+        call("archive", false).unwrap();
+        assert!(!state(&dir).unwrap().agent);
+        assert!(call("agent_install", false).is_err());
+        call("restore", false).unwrap();
+        assert!(state(&dir).unwrap().current.is_some());
+    }
+    #[test]
+    #[ignore = "Uses a local ZIP provided by CHEKAK_TEST_ARCHIVE"]
+    fn real_portable() {
+        let a = lookup("soundcraft").unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let archive = PathBuf::from(std::env::var_os("CHEKAK_TEST_ARCHIVE").unwrap());
+        tauri::async_runtime::block_on(operate_in(
+            &a,
+            "install",
+            false,
+            root,
+            archive.parent().unwrap(),
+        ))
+        .unwrap();
+        let dir = root.join(&a.id);
+        let s = state(&dir).unwrap();
+        let i = s.current.unwrap();
+        assert_eq!(hash(&executable(&dir, &i, &a).unwrap()).unwrap(), i.hash);
+    }
+}

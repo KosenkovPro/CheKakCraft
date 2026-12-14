@@ -1,0 +1,78 @@
+"""Run from the repository root with Python Playwright and Edge."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+import json
+
+root = Path("ui")
+catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel="msedge")
+    page = browser.new_page(viewport={"width": 1360, "height": 870})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("""window.__TAURI__={
+      event:{listen: async()=>{}},
+      core:{invoke:async(cmd,args)=> {
+        if(cmd==='inventory') return {local:window.owned||{},external:{firefox:'145.0'},root:'Test'}
+        if(cmd==='manage'){
+          if(args.action==='install')window.owned={[args.id]:{current:{tag:'v1.0'}}}
+          if(args.action==='auto')window.owned[args.id].auto=args.enabled
+          return 'OK'
+        }
+        if(cmd==='ollama_models') throw 'Нет Ollama'
+        if(cmd==='local_models') return [{name:'<test>.gguf',size:1048576}]
+        window.lastCommand=cmd
+      }}
+    }""")
+    page.route("https://test.local/**", lambda route: route.fulfill(
+        path=root / route.request.url.removeprefix("https://test.local/")))
+    page.goto("https://test.local/index.html")
+    links = page.locator('.card a[data-cmd="github"]')
+    expect(links).to_have_count(len(catalog["apps"]))
+    assert set(links.evaluate_all("els=>els.map(el=>el.href)")) == {
+        "https://github.com/" + a["github"] for a in catalog["apps"]}
+    licenses = page.locator('.card a[data-cmd="license"]')
+    assert sorted(licenses.evaluate_all("els=>els.map(el=>el.href)")) == sorted(
+        a['licenseUrl'] for a in catalog['apps'])
+    page.wait_for_function("document.querySelector('.card canvas').width===1200")
+    page.screenshot(path="target/check.png")
+    licenses.first.click()
+    assert page.evaluate("window.lastCommand") == "visit"
+    page.locator(".hero").click()
+    expect(page.locator("dialog input:checked")).to_have_count(3)
+    page.locator("dialog input").first.uncheck()
+    expect(page.locator("dialog input:checked")).to_have_count(2)
+    page.keyboard.press("Escape")
+    for term, name in [("MobaXterm","MyXterm"),("DaVinci Resolve","FilmCraft"),
+                       ("Excel","GridCraft"),("Thron","Throne"),("FlameShoot","Flameshot"),
+                       ("keepass","KeePassXC"),("телеграм","Telegram Desktop")]:
+        page.locator("input[type=search]").fill(term)
+        expect(page.locator(".card h3").first).to_have_text(name)
+    page.locator("#license").select_option("Apache-2.0")
+    expect(page.locator(".card")).to_have_count(0)
+    page.locator('[data-page="Офис"]').click()
+    expect(page.locator(".card")).to_have_count(6)
+    page.locator('[data-page="Локальный ИИ"]').click()
+    expect(page.locator(".card")).to_have_count(4)
+    expect(page.locator('#inventory')).to_contain_text('Нет Ollama')
+    expect(page.locator('#inventory')).to_contain_text('<test>.gguf')
+    page.locator('input[type=radio]').check()
+    page.locator('[data-cmd="refresh-models"]').click()
+    expect(page.locator('input[type=radio]')).to_be_checked()
+    page.locator('[data-page="Удалённый доступ"]').click()
+    expect(page.locator('[data-detail="remmina"]')).to_contain_text("Для Linux")
+    page.locator('[data-page="Разработка"]').click()
+    page.locator('[data-detail="neovim"] h3').click()
+    page.locator('dialog [data-manage="install"]').click()
+    expect(page.locator('dialog')).to_contain_text("Установлено · v1.0")
+    page.keyboard.press("Escape")
+    expect(page.locator('#results')).to_contain_text("145.0")
+    page.locator('#results [data-manage="auto"]').click()
+    expect(page.locator('#results [data-manage="auto"]')).to_contain_text("Вкл")
+    page.locator('[data-page="Обновления"]').click()
+    expect(page.locator('[data-library="check"]')).to_be_visible()
+    page.locator('[data-library="check"]').click()
+    expect(page.locator('[data-library="check"]')).to_be_enabled()
+    assert not errors, errors
+    browser.close()
+    print("UI checks passed")

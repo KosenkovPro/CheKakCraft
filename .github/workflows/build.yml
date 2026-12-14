@@ -1,0 +1,94 @@
+name: Desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'codex/**']
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,appimage
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            bundles: app,dmg
+          - os: macos-15
+            target: aarch64-apple-darwin
+            bundles: app,dmg
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+      CARGO_PROFILE_RELEASE_DEBUG: '0'
+      NO_STRIP: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2 libgtk-3-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cargo test --locked --lib --target ${{ matrix.target }}
+      - run: npx --yes @tauri-apps/cli@2 build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - shell: bash
+        run: |
+          mkdir dist
+          cd target/$TARGET/release
+          test -f chekakcraft-mcp || test -f chekakcraft-mcp.exe
+          find bundle -type f \( -name '*.deb' -o -name '*.AppImage' -o -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' \) -exec cp '{}' ../../../dist/ \;
+          cd ../../..
+          test -n "$(ls dist)"
+      - if: runner.os == 'Linux'
+        run: |
+          dpkg-deb -x dist/*.deb target/deb-root
+          test -x target/deb-root/usr/bin/chekakcraft-mcp
+          docker run --rm -v "$PWD:/work" archlinux:base-devel bash -ec '
+            useradd -m builder
+            mkdir /tmp/pkg
+            cp /work/scripts/PKGBUILD /tmp/pkg/
+            cp -r /work/target/deb-root/usr /tmp/pkg/
+            chown -R builder /tmp/pkg
+            cd /tmp/pkg
+            su builder -c "makepkg --nodeps"
+            pacman -Qip *.pkg.tar.zst
+            cp *.pkg.tar.zst /work/dist/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    needs: desktop
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "v$(node -p "require('./tauri.conf.json').version")" = "$GITHUB_REF_NAME"
+          cd dist
+          test "$(ls *.dmg | wc -l)" = 2
+          for ext in exe msi deb AppImage pkg.tar.zst; do test -s *.$ext; done
+          sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "CheKakCraft $GITHUB_REF_NAME" --notes-file ../docs/release.md *

@@ -1,0 +1,20 @@
+{
+  "pandoc": {
+    "tag": "3.13",
+    "file": "pandoc-3.13-windows-x86_64.zip",
+    "bytes": 42983200,
+    "sha256": "23e1f2e978a3df80db8bf65c9c59534f41a23140480cfb4f783a882ab7dc6a4e"
+  },
+  "neovim": {
+    "tag": "v0.12.3",
+    "file": "nvim-win64.zip",
+    "bytes": 12614820,
+    "sha256": "63daa0a0374f2255d2fb4c0867fcacc64a09c8d7ec1c349f781aff1b8350a8ad"
+  },
+  "rclone": {
+    "tag": "v1.76.0",
+    "file": "rclone-v1.76.0-windows-amd64.zip",
+    "bytes": 32193987,
+    "sha256": "8b4fd2737ade4e70c057ef4a49deb7cffe94b0fb9d7587c189d149823f21a1dc"
+  }
+}
